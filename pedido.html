@@ -108,16 +108,38 @@
             </div>
             <p class="promo-msg" data-promo-msg role="status" hidden></p>
           </div>
+          <fieldset class="datos-envio" data-datos>
+            <style>
+              .datos-envio{border:2px solid var(--tinta);background:var(--papel);padding:16px;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+              .datos-envio legend{font:700 20px/1 var(--serif);padding:0 6px}
+              .datos-envio .ancho{grid-column:1/-1}
+              .datos-envio .campo input{min-height:46px}
+              .datos-envio .check{display:flex;gap:10px;align-items:flex-start;font-size:13px}
+              .datos-envio .check input{width:20px;height:20px;margin-top:1px}
+              .datos-envio .error{color:var(--rojo);font-size:13px;margin:0}
+              @media (max-width:600px){.datos-envio{grid-template-columns:1fr}}
+            </style>
+            <legend>Tus datos para la entrega</legend>
+            <label class="campo ancho">Nombre y apellidos<input name="nombre" autocomplete="name" required /></label>
+            <label class="campo">Teléfono (WhatsApp)<input name="telefono" type="tel" autocomplete="tel" inputmode="tel" required /></label>
+            <label class="campo">Email<input name="email" type="email" autocomplete="email" required /></label>
+            <label class="campo ancho">Dirección (calle, número, piso)<input name="direccion" autocomplete="street-address" required /></label>
+            <label class="campo">Código postal<input name="cp" autocomplete="postal-code" inputmode="numeric" required /></label>
+            <label class="campo">Población<input name="poblacion" autocomplete="address-level2" required /></label>
+            <label class="campo ancho" data-regalo-campo>¿Es un regalo? Nombre de quien la recibe y mensaje para la tarjeta (opcional)<input name="regalo" /></label>
+            <label class="check ancho"><input type="checkbox" name="rgpd" required /><span>He leído la <a href="/politica-privacidad" target="_blank">política de privacidad</a> y acepto que uséis mis datos para preparar y entregar el pedido.</span></label>
+            <p class="error ancho" data-datos-error role="alert" hidden>Rellena tus datos para que podamos llevarte la caja.</p>
+          </fieldset>
           <p class="aviso18" data-solo-bebida hidden>Lleva alcohol: solo para mayores de 18 años. Al pagar confirmas que tienes 18 años o más.</p>
           <div class="pago-acciones">
             <button type="submit" class="btn btn-ancho pago-btn" data-pagar>Pagar con tarjeta · <span data-r="total-btn">28 €</span></button>
             <a href="https://wa.me/34711223655" class="btn-linea btn-wa-linea" rel="noopener" data-wa>Prefiero pedir por WhatsApp</a>
           </div>
           <div class="aviso18" data-tras-pago hidden style="border-left-color:#25D366">
-            <p style="margin:0 0 10px"><b>Se ha abierto el pago en otra pestaña.</b> Cuando pagues, mándanos tu nombre y dirección por WhatsApp. El mensaje ya lleva tu pedido escrito.</p>
-            <a class="btn btn-ancho btn-wa" style="background:#25D366;color:#0b2b16;justify-content:center" rel="noopener" href="https://wa.me/34711223655">Ya he pagado: enviar mis datos por WhatsApp</a>
+            <p style="margin:0 0 10px"><b>Tenemos tus datos y se ha abierto el pago en otra pestaña.</b> En cuanto nos llegue el pago te escribimos por WhatsApp para confirmar el día de entrega. Si no se ha abierto, <a data-reabrir href="#">pulsa aquí para pagar</a>.</p>
+            <a class="btn-linea btn-ancho" style="justify-content:center;text-align:center" rel="noopener" href="https://wa.me/34711223655">¿Alguna duda? Escríbenos por WhatsApp</a>
           </div>
-          <p class="letra-chica" data-r="texto-pago">Te llevamos a la página segura de SumUp para pagar con tarjeta, Apple Pay o Google Pay. No guardamos tu tarjeta. Al terminar, mándanos por WhatsApp tu nombre, la dirección y lo que has elegido para cerrar la entrega.</p>
+          <p class="letra-chica" data-r="texto-pago">Te llevamos a la página segura de SumUp para pagar con tarjeta, Apple Pay o Google Pay. No guardamos tu tarjeta. Primero nos dejas tus datos de entrega y después pagas.</p>
           <p class="letra-chica">Todos llevan gluten; los pestiños, sésamo. <a href="/">← Seguir mirando</a></p>
         </div>
       </form>
@@ -237,9 +259,10 @@
         $('[data-pagar]').innerHTML = conEnlace ? 'Pagar con tarjeta · <span>' + eur(total()) + '</span>' : 'Pedir por WhatsApp · <span>' + eur(total()) + '</span>';
         $('[data-pagar]').classList.toggle('btn-wa', !conEnlace);
         $('[data-wa]').hidden = !conEnlace;
+        $('[data-datos]').hidden = !conEnlace;
         $('[data-wa]').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(textoWA());
         $('[data-r="texto-pago"]').textContent = conEnlace
-          ? 'Te llevamos a la página segura de SumUp para pagar con tarjeta, Apple Pay o Google Pay. No guardamos tu tarjeta. Al terminar, mándanos por WhatsApp tu nombre, la dirección y lo que has elegido para cerrar la entrega.'
+          ? 'Te llevamos a la página segura de SumUp para pagar con tarjeta, Apple Pay o Google Pay. No guardamos tu tarjeta. Primero nos dejas tus datos de entrega y después pagas.'
           : (n > 1 || conCodigo
             ? 'Con varias cajas o con código de descuento el pedido se cierra por WhatsApp: se abre con tu pedido ya escrito y allí te mandamos el enlace de pago con el total exacto.'
             : 'Se abre WhatsApp con tu pedido ya escrito. Allí te pedimos el nombre y la dirección y te mandamos el enlace de pago (tarjeta, Apple Pay o Google Pay).');
@@ -263,13 +286,34 @@
         var url = enlace();
         if (url) {
           try { sessionStorage.setItem('pedido', JSON.stringify({ caja: caja().nombre, contenido: contenido(), destino: fuera() ? 'Resto de España' : 'Málaga', total: total() })); } catch (err) {}
+          var campos = ['nombre', 'telefono', 'email', 'direccion', 'cp', 'poblacion', 'rgpd'], malos = [];
+          campos.forEach(function (k) {
+            var el = fm.elements[k], ok = el.type === 'checkbox' ? el.checked : el.value.trim().length >= 2;
+            if (k === 'telefono') ok = el.value.replace(/\D/g, '').length >= 9;
+            if (k === 'email') ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(el.value.trim());
+            if (k === 'cp') ok = /^\d{5}$/.test(el.value.trim());
+            el.setAttribute('aria-invalid', ok ? 'false' : 'true');
+            if (!ok) malos.push(el);
+          });
+          $('[data-datos-error]').hidden = !malos.length;
+          if (malos.length) { malos[0].focus(); return; }
+          var v = function (k) { return fm.elements[k].value.trim(); };
+          var c = caja(), ahora = new Date();
+          var hora = ahora.toLocaleString('es-ES', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+          var dir = v('direccion') + ', ' + v('cp') + ' ' + v('poblacion');
+          var lead = {
+            nombre: v('nombre'), telefono: v('telefono'), email: v('email'), consentimiento: 'true',
+            origen: 'PEDIDO TARJETA (antes de pagar en SumUp) ' + hora + ' | ' + c.nombre + ' x' + n + ' | ' + contenido() + ' | ' + (fuera() ? 'Resto de España' : 'Málaga') + ' | ' + dir + (v('regalo') ? ' | Regalo: ' + v('regalo') : '') + ' | Total ' + eur(total()),
+            direccion: dir, caja: c.nombre, contenido: contenido(), total: total(), regalo: v('regalo'),
+            pagina: location.pathname, referencia: document.referrer || '', utm: location.search || '', fecha: ahora.toISOString()
+          };
+          try { if (window.nmEnviarLead) window.nmEnviarLead(lead).catch(function () {}); } catch (err) {}
           medir('begin_checkout', total());
           var w = window.open(url, '_blank');
-          if (!w) { location.href = url; return; }
+          if (!w) { setTimeout(function () { location.href = url; }, 600); return; }
           try { w.opener = null; } catch (err) {}
-          var c = caja(), txt = '¡Buenas! Acabo de pagar con tarjeta ' + eur(total()) + ': ' + c.nombre + ' (pestiños ' + NOMBRES[radio('p')] + ', borrachuelos ' + NOMBRES[radio('b')] + (c.bebida ? ', ' + BEBIDA[radio('bebida')][0] : '') + '). Entrega: ' + (fuera() ? 'resto de España' : 'Málaga') + '.\nMi nombre: \nDirección: ';
           var paso = $('[data-tras-pago]');
-          paso.querySelector('a').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(txt);
+          paso.querySelector('[data-reabrir]').onclick = function (ev) { ev.preventDefault(); window.open(url, '_blank'); };
           paso.hidden = false;
           paso.scrollIntoView({ block: 'center' });
         } else {
