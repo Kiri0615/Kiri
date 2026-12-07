@@ -113,7 +113,11 @@
             <button type="submit" class="btn btn-ancho pago-btn" data-pagar>Pagar con tarjeta · <span data-r="total-btn">28 €</span></button>
             <a href="https://wa.me/34711223655" class="btn-linea btn-wa-linea" rel="noopener" data-wa>Prefiero pedir por WhatsApp</a>
           </div>
-          <p class="letra-chica" data-r="texto-pago">Te llevamos a la página segura de SumUp para pagar con tarjeta, Apple Pay o Google Pay. No guardamos tu tarjeta. Después te escribimos por WhatsApp para la dirección y el día de entrega.</p>
+          <div class="aviso18" data-tras-pago hidden style="border-left-color:#25D366">
+            <p style="margin:0 0 10px"><b>Se ha abierto el pago en otra pestaña.</b> Cuando pagues, mándanos tu nombre y dirección por WhatsApp. El mensaje ya lleva tu pedido escrito.</p>
+            <a class="btn btn-ancho btn-wa" style="background:#25D366;color:#0b2b16;justify-content:center" rel="noopener" href="https://wa.me/34711223655">Ya he pagado: enviar mis datos por WhatsApp</a>
+          </div>
+          <p class="letra-chica" data-r="texto-pago">Te llevamos a la página segura de SumUp para pagar con tarjeta, Apple Pay o Google Pay. No guardamos tu tarjeta. Al terminar, mándanos por WhatsApp tu nombre, la dirección y lo que has elegido para cerrar la entrega.</p>
           <p class="letra-chica">Todos llevan gluten; los pestiños, sésamo. <a href="/">← Seguir mirando</a></p>
         </div>
       </form>
@@ -181,7 +185,11 @@
         'mesa-llena': { nombre: 'Mesa Llena', precio: 80, envio: 3, bebida: true, extra: 'mantecados de doble canela, mazapanes, hojaldrinas y turrón de Daver' }
       };
       // Enlaces de pago de SumUp, uno por importe (1 caja). Si falta el enlace, el pedido va por WhatsApp.
-      var SUMUP = { 28: '', 30: '', 62: '', 65: '', 80: '', 83: '' };
+      var SUMUP = {
+        28: 'https://pay.sumup.com/r/s/QXA08BD0', 30: 'https://pay.sumup.com/r/s/QHO463IO',
+        62: 'https://pay.sumup.com/r/s/QZPI3MN1', 65: 'https://pay.sumup.com/r/s/QLO8QKV9',
+        80: 'https://pay.sumup.com/r/s/QQOSSUPI', 83: 'https://pay.sumup.com/r/s/QVGC8E43'
+      };
       var NOMBRES = { miel: 'con miel', azucar: 'con azúcar', cabello: 'de cabello de ángel', batata: 'de batata' };
       var BEBIDA = { anis: ['anís El Tajo', 'Anís dulce El Tajo, 1 L'], vino: ['vino dulce Pampanito', 'Vino dulce moscatel Pampanito, D.O. Málaga, 50 cl'] };
       function radio(k) { var r = fm.querySelector('input[name="' + k + '"]:checked'); return r ? r.value : ''; }
@@ -231,7 +239,7 @@
         $('[data-wa]').hidden = !conEnlace;
         $('[data-wa]').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(textoWA());
         $('[data-r="texto-pago"]').textContent = conEnlace
-          ? 'Te llevamos a la página segura de SumUp para pagar con tarjeta, Apple Pay o Google Pay. No guardamos tu tarjeta. Después te escribimos por WhatsApp para la dirección y el día de entrega.'
+          ? 'Te llevamos a la página segura de SumUp para pagar con tarjeta, Apple Pay o Google Pay. No guardamos tu tarjeta. Al terminar, mándanos por WhatsApp tu nombre, la dirección y lo que has elegido para cerrar la entrega.'
           : (n > 1 || conCodigo
             ? 'Con varias cajas o con código de descuento el pedido se cierra por WhatsApp: se abre con tu pedido ya escrito y allí te mandamos el enlace de pago con el total exacto.'
             : 'Se abre WhatsApp con tu pedido ya escrito. Allí te pedimos el nombre y la dirección y te mandamos el enlace de pago (tarjeta, Apple Pay o Google Pay).');
@@ -256,7 +264,14 @@
         if (url) {
           try { sessionStorage.setItem('pedido', JSON.stringify({ caja: caja().nombre, contenido: contenido(), destino: fuera() ? 'Resto de España' : 'Málaga', total: total() })); } catch (err) {}
           medir('begin_checkout', total());
-          location.href = url;
+          var w = window.open(url, '_blank');
+          if (!w) { location.href = url; return; }
+          try { w.opener = null; } catch (err) {}
+          var c = caja(), txt = '¡Buenas! Acabo de pagar con tarjeta ' + eur(total()) + ': ' + c.nombre + ' (pestiños ' + NOMBRES[radio('p')] + ', borrachuelos ' + NOMBRES[radio('b')] + (c.bebida ? ', ' + BEBIDA[radio('bebida')][0] : '') + '). Entrega: ' + (fuera() ? 'resto de España' : 'Málaga') + '.\nMi nombre: \nDirección: ';
+          var paso = $('[data-tras-pago]');
+          paso.querySelector('a').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(txt);
+          paso.hidden = false;
+          paso.scrollIntoView({ block: 'center' });
         } else {
           medir('generate_lead', total());
           location.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(textoWA());
