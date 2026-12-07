@@ -126,14 +126,15 @@
             <label class="campo ancho">Dirección (calle, número, piso)<input name="direccion" autocomplete="street-address" required /></label>
             <label class="campo">Código postal<input name="cp" autocomplete="postal-code" inputmode="numeric" required /></label>
             <label class="campo">Población<input name="poblacion" autocomplete="address-level2" required /></label>
+            <label class="campo ancho" data-solo-fuera hidden>Provincia<input name="provincia" autocomplete="address-level1" /></label>
             <label class="campo ancho" data-regalo-campo>¿Es un regalo? Nombre de quien la recibe y mensaje para la tarjeta (opcional)<input name="regalo" /></label>
             <label class="check ancho"><input type="checkbox" name="rgpd" required /><span>He leído la <a href="/politica-privacidad" target="_blank">política de privacidad</a> y acepto que uséis mis datos para preparar y entregar el pedido.</span></label>
-            <p class="error ancho" data-datos-error role="alert" hidden>Rellena tus datos para que podamos llevarte la caja.</p>
+            <p class="error ancho" data-datos-error role="alert" hidden>Rellena tus datos de entrega para poder enviarte la caja (también si pides por WhatsApp).</p>
           </fieldset>
           <p class="aviso18" data-solo-bebida hidden>Lleva alcohol: solo para mayores de 18 años. Al pagar confirmas que tienes 18 años o más.</p>
           <div class="pago-acciones">
             <button type="submit" class="btn btn-ancho pago-btn" data-pagar>Pagar con tarjeta · <span data-r="total-btn">28 €</span></button>
-            <a href="https://wa.me/34711223655" class="btn-linea btn-wa-linea" rel="noopener" data-wa>Prefiero pedir por WhatsApp</a>
+            <button type="button" class="btn-linea btn-wa-linea" data-wa>Prefiero pedir por WhatsApp</button>
           </div>
           <div class="aviso18" data-tras-pago hidden style="border-left-color:#25D366">
             <p style="margin:0 0 10px"><b>Tenemos tus datos y se ha abierto el pago en otra pestaña.</b> En cuanto nos llegue el pago te escribimos por WhatsApp para confirmar el día de entrega. Si no se ha abierto, <a data-reabrir href="#">pulsa aquí para pagar</a>.</p>
@@ -150,7 +151,7 @@
       <div class="pie-fila">
         <a class="marca" href="/"><img src="/img/logo-sello.webp" alt="" width="56" height="56" loading="lazy" /><span>Navidad <em>a la Malagueña</em></span></a>
         <nav aria-label="Contacto">
-          <a href="https://wa.me/34711223655?text=%C2%A1Buenas%21%20Quiero%20mi%20Navidad%20a%20la%20Malague%C3%B1a%2C%20%C2%BFqu%C3%A9%20tengo%20que%20hacer%3F%20%F0%9F%98%8A%F0%9F%8E%84" rel="noopener">WhatsApp</a>
+          <a href="https://wa.me/34711223655?text=%C2%A1Hola%21%20Tengo%20una%20pregunta%20sobre%20Navidad%20a%20la%20Malague%C3%B1a." rel="noopener">WhatsApp</a>
           <a href="https://www.instagram.com/navidadalamalaguena/" rel="noopener">Instagram</a>
           <a href="/la-sobremesa">La Sobremesa</a>
           <a href="/preguntas">Envíos y preguntas</a>
@@ -259,8 +260,7 @@
         $('[data-pagar]').innerHTML = conEnlace ? 'Pagar con tarjeta · <span>' + eur(total()) + '</span>' : 'Pedir por WhatsApp · <span>' + eur(total()) + '</span>';
         $('[data-pagar]').classList.toggle('btn-wa', !conEnlace);
         $('[data-wa]').hidden = !conEnlace;
-        $('[data-datos]').hidden = !conEnlace;
-        $('[data-wa]').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(textoWA());
+        $$('[data-solo-fuera]').forEach(function (el) { el.hidden = !fuera(); });
         $('[data-r="texto-pago"]').textContent = conEnlace
           ? 'Te llevamos a la página segura de SumUp para pagar con tarjeta, Apple Pay o Google Pay. No guardamos tu tarjeta. Primero nos dejas tus datos de entrega y después pagas.'
           : (n > 1 || conCodigo
@@ -280,34 +280,38 @@
       $('#codigo').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); aplicarCodigo(); } });
       fm.addEventListener('change', pintar);
       $$('[data-n]').forEach(function (b) { b.addEventListener('click', function () { n = Math.max(1, Math.min(20, n + Number(b.dataset.n))); pintar(); }); });
-      $('[data-wa]').addEventListener('click', function () { medir('generate_lead', total()); });
-      fm.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var url = enlace();
+      $('[data-wa]').addEventListener('click', function () { pedir(false); });
+      function datosOk() {
+        var campos = ['nombre', 'telefono', 'email', 'direccion', 'cp', 'poblacion', 'rgpd'], malos = [];
+        if (fuera()) campos.splice(6, 0, 'provincia');
+        campos.forEach(function (k) {
+          var el = fm.elements[k], ok = el.type === 'checkbox' ? el.checked : el.value.trim().length >= 2;
+          if (k === 'telefono') ok = el.value.replace(/\D/g, '').length >= 9;
+          if (k === 'email') ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(el.value.trim());
+          if (k === 'cp') ok = /^\d{5}$/.test(el.value.trim());
+          el.setAttribute('aria-invalid', ok ? 'false' : 'true');
+          if (!ok) malos.push(el);
+        });
+        $('[data-datos-error]').hidden = !malos.length;
+        if (malos.length) { malos[0].focus(); malos[0].scrollIntoView({ block: 'center' }); }
+        return !malos.length;
+      }
+      function pedir(conTarjeta) {
+        if (!datosOk()) return;
+        var url = conTarjeta ? enlace() : '';
+        var v = function (k) { return (fm.elements[k].value || '').trim(); };
+        var c = caja(), ahora = new Date();
+        var hora = ahora.toLocaleString('es-ES', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        var dir = v('direccion') + ', ' + v('cp') + ' ' + v('poblacion') + (fuera() && v('provincia') ? ' (' + v('provincia') + ')' : '');
+        var tipo = url ? 'PEDIDO TARJETA (antes de pagar en SumUp)' : 'PEDIDO WHATSAPP';
+        var lead = {
+          nombre: v('nombre'), telefono: v('telefono'), email: v('email'), consentimiento: 'true',
+          origen: tipo + ' ' + hora + ' | ' + c.nombre + ' x' + n + ' | ' + contenido() + ' | ' + (fuera() ? 'Resto de España (Correos)' : 'Málaga') + ' | ' + dir + (conCodigo ? ' | Código ' + CODIGO : '') + (v('regalo') ? ' | Regalo: ' + v('regalo') : '') + ' | Total ' + eur(total()),
+          direccion: dir, caja: c.nombre, contenido: contenido(), total: total(), regalo: v('regalo'),
+          pagina: location.pathname, referencia: document.referrer || '', utm: location.search || '', fecha: ahora.toISOString()
+        };
+        try { if (window.nmEnviarLead) window.nmEnviarLead(lead).catch(function () {}); } catch (err) {}
         if (url) {
-          try { sessionStorage.setItem('pedido', JSON.stringify({ caja: caja().nombre, contenido: contenido(), destino: fuera() ? 'Resto de España' : 'Málaga', total: total() })); } catch (err) {}
-          var campos = ['nombre', 'telefono', 'email', 'direccion', 'cp', 'poblacion', 'rgpd'], malos = [];
-          campos.forEach(function (k) {
-            var el = fm.elements[k], ok = el.type === 'checkbox' ? el.checked : el.value.trim().length >= 2;
-            if (k === 'telefono') ok = el.value.replace(/\D/g, '').length >= 9;
-            if (k === 'email') ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(el.value.trim());
-            if (k === 'cp') ok = /^\d{5}$/.test(el.value.trim());
-            el.setAttribute('aria-invalid', ok ? 'false' : 'true');
-            if (!ok) malos.push(el);
-          });
-          $('[data-datos-error]').hidden = !malos.length;
-          if (malos.length) { malos[0].focus(); return; }
-          var v = function (k) { return fm.elements[k].value.trim(); };
-          var c = caja(), ahora = new Date();
-          var hora = ahora.toLocaleString('es-ES', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-          var dir = v('direccion') + ', ' + v('cp') + ' ' + v('poblacion');
-          var lead = {
-            nombre: v('nombre'), telefono: v('telefono'), email: v('email'), consentimiento: 'true',
-            origen: 'PEDIDO TARJETA (antes de pagar en SumUp) ' + hora + ' | ' + c.nombre + ' x' + n + ' | ' + contenido() + ' | ' + (fuera() ? 'Resto de España' : 'Málaga') + ' | ' + dir + (v('regalo') ? ' | Regalo: ' + v('regalo') : '') + ' | Total ' + eur(total()),
-            direccion: dir, caja: c.nombre, contenido: contenido(), total: total(), regalo: v('regalo'),
-            pagina: location.pathname, referencia: document.referrer || '', utm: location.search || '', fecha: ahora.toISOString()
-          };
-          try { if (window.nmEnviarLead) window.nmEnviarLead(lead).catch(function () {}); } catch (err) {}
           medir('begin_checkout', total());
           var w = window.open(url, '_blank');
           if (!w) { setTimeout(function () { location.href = url; }, 600); return; }
@@ -318,9 +322,11 @@
           paso.scrollIntoView({ block: 'center' });
         } else {
           medir('generate_lead', total());
-          location.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(textoWA());
+          var txt = textoWA() + '\n\nMis datos:\n' + v('nombre') + '\nTel. ' + v('telefono') + ' · ' + v('email') + '\n' + dir + (v('regalo') ? '\nRegalo: ' + v('regalo') : '');
+          setTimeout(function () { location.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(txt); }, 400);
         }
-      });
+      }
+      fm.addEventListener('submit', function (e) { e.preventDefault(); pedir(true); });
       var q = new URLSearchParams(location.search);
       ['caja', 'p', 'b', 'bebida'].forEach(function (k) { var x = q.get(k); var r = x && fm.querySelector('input[name="' + k + '"][value="' + x + '"]'); if (r) r.checked = true; });
       if (q.get('z') === 'fuera') fm.querySelector('input[name="zona"][value="fuera"]').checked = true;
