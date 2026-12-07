@@ -36,7 +36,7 @@
 
   <main id="contenido" class="envoltura pedido pedido-wa">
     <div class="pedido-cuerpo">
-      <aside class="pedido-lado" aria-label="Tu comanda">
+      <aside class="pedido-lado" aria-label="Tu comanda" hidden>
         <div class="comanda">
           <div class="comanda-cab"><span>Tu comanda</span><span data-r="cajas">1 caja</span></div>
           <p><b data-r="nombre-caja">La caja de siempre</b></p>
@@ -54,11 +54,33 @@
           .cajas-elige .zona small{font-size:12px;line-height:1.4;opacity:.85}
           .pago-acciones{display:flex;flex-direction:column;gap:12px}
           .btn-wa-linea{justify-content:center;min-height:56px;font-size:16px}
-          .aviso18{font-size:13px;border-left:4px solid var(--rojo);padding:6px 12px;background:var(--papel)}
+          .aviso18{font-size:13px;border-left:4px solid var(--gris);padding:6px 12px;background:var(--papel)}
+          .pedido-wa .pedido-cuerpo{display:block;max-width:640px;margin:0 auto}
+          .pedido-wa .pedido-paso{max-width:none}
+          .resumen-pedido{border:2px solid var(--tinta);background:var(--papel);padding:16px 18px;display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center}
+          .resumen-pedido .linea{grid-column:1/2;margin:0;font:400 14px/1.5 var(--mono);color:var(--tinta)}
+          .resumen-pedido b{font:700 20px/1.2 var(--serif)}
+          .resumen-pedido output{grid-row:1/3;grid-column:2;font:900 34px/1 var(--serif);color:var(--tinta);text-align:right}
+          .resumen-pedido a{grid-column:1/-1;font:400 13px/1 var(--mono);color:var(--gris)}
+          .resumen-pedido .promo-linea{grid-column:1/-1;margin:0;font-size:13px}
+          .zona-simple{display:grid;grid-template-columns:1fr 1fr}
+          .zona-simple input:checked + span{background:var(--tinta)}
+          .zona-simple span{flex-direction:column;line-height:1.25;padding:10px 8px;text-align:center}
+          .zona-simple small{display:block;font-size:12px;opacity:.8}
+          .pedido-wa .paso h1{font-size:clamp(28px,3.4vw,40px)}
+          .bloque-titulo{font:700 18px/1.2 var(--serif);margin:0 0 8px}
+          .btn-wa-linea{min-height:0;border:0;background:none;text-decoration:underline;font-size:14px;color:var(--tinta);padding:6px}
         </style>
         <div class="paso" style="border:0;padding:0;margin:0">
-          <h1 class="wonk">Tu caja</h1>
-          <p class="entradilla">Elige la caja, los pestiños y el relleno de los borrachuelos. Paga con tarjeta o, si lo prefieres, pídela por WhatsApp.</p>
+          <h1 class="wonk">Tu pedido</h1>
+          <div class="resumen-pedido">
+            <b data-r="res-nombre">La caja de siempre</b>
+            <output data-r="res-total">28 €</output>
+            <p class="linea" data-r="res-linea">1 caja · pestiños con miel · borrachuelos de cabello de ángel</p>
+            <p class="promo-linea" data-r="res-descuento" hidden></p>
+            <a href="/#receta" data-cambiar>Cambiar algo</a>
+          </div>
+          <div hidden data-eleccion-oculta>
           <div class="cajas-elige" role="radiogroup" aria-label="Qué caja quieres">
             <label class="zona-elige"><input type="radio" name="caja" value="siempre" checked /><span class="zona"><b>La caja de siempre</b><small>Pestiños, borrachuelos, roscos fritos y roscos de vino.</small><strong>28 €</strong></span></label>
             <label class="zona-elige"><input type="radio" name="caja" value="sobremesa" /><span class="zona"><b>Caja Sobremesa</b><small>La de siempre + mantecados de doble canela + anís o vino dulce.</small><strong>62 €</strong></span></label>
@@ -88,11 +110,15 @@
             </div>
           </div>
           <p class="letra-chica" data-r="siempre-van">Además, siempre van: roscos fritos (400 g) y roscos de vino (≈ 300 g).</p>
-          <div class="zonas" role="radiogroup" aria-label="Dónde la quieres">
-            <label class="zona-elige"><input type="radio" name="zona" value="capital" checked /><span class="zona"><b>Málaga y alrededores</b><span>Málaga capital y Torremolinos. Te la llevamos nosotros.</span><strong data-r="precio-capital">28 € · entrega gratis</strong></span></label>
-            <label class="zona-elige"><input type="radio" name="zona" value="fuera" /><span class="zona"><b>Resto de España</b><span>Por Correos, sale los lunes.</span><strong data-r="precio-fuera">30 € · 28 € + 2 € de envío</strong></span></label>
           </div>
-          <div class="eleccion" style="border:0">
+          <div>
+            <p class="bloque-titulo">¿Dónde la quieres?</p>
+            <div class="segmento zona-simple" role="radiogroup" aria-label="Dónde la quieres">
+              <label><input type="radio" name="zona" value="capital" checked /><span>Málaga y alrededores<small data-r="precio-capital">28 € · entrega gratis</small></span></label>
+              <label><input type="radio" name="zona" value="fuera" /><span>Resto de España<small data-r="precio-fuera">30 € · por Correos</small></span></label>
+            </div>
+          </div>
+          <div class="eleccion" style="border:0" hidden>
             <span><b>¿Cuántas cajas?</b><small data-r="cada-una">28 € cada una</small></span>
             <div class="contador" role="group" aria-label="Número de cajas">
               <button type="button" data-n="-1" aria-label="Una caja menos">−</button>
@@ -101,7 +127,7 @@
             </div>
           </div>
           <div class="promo">
-            <label for="codigo">¿Tienes un código de descuento?</label>
+            <label for="codigo">Código de descuento (opcional)</label>
             <div class="promo-fila">
               <input id="codigo" name="codigo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código" />
               <button type="button" class="btn-linea" data-aplicar>Aplicar</button>
@@ -119,7 +145,7 @@
               .datos-envio .error{color:var(--rojo);font-size:13px;margin:0}
               @media (max-width:600px){.datos-envio{grid-template-columns:1fr}}
             </style>
-            <legend>Tus datos para la entrega</legend>
+            <legend>Datos de entrega</legend>
             <label class="campo ancho">Nombre y apellidos<input name="nombre" autocomplete="name" required /></label>
             <label class="campo">Teléfono (WhatsApp)<input name="telefono" type="tel" autocomplete="tel" inputmode="tel" required /></label>
             <label class="campo">Email<input name="email" type="email" autocomplete="email" required /></label>
@@ -127,11 +153,11 @@
             <label class="campo">Código postal<input name="cp" autocomplete="postal-code" inputmode="numeric" required /></label>
             <label class="campo">Población<input name="poblacion" autocomplete="address-level2" required /></label>
             <label class="campo ancho" data-solo-fuera hidden>Provincia<input name="provincia" autocomplete="address-level1" /></label>
-            <label class="campo ancho" data-regalo-campo>¿Es un regalo? Nombre de quien la recibe y mensaje para la tarjeta (opcional)<input name="regalo" /></label>
-            <label class="check ancho"><input type="checkbox" name="rgpd" required /><span>He leído la <a href="/politica-privacidad" target="_blank">política de privacidad</a> y acepto que uséis mis datos para preparar y entregar el pedido.</span></label>
-            <p class="error ancho" data-datos-error role="alert" hidden>Rellena tus datos de entrega para poder enviarte la caja (también si pides por WhatsApp).</p>
+            <label class="campo ancho" data-regalo-campo>¿Es un regalo? Mensaje para la tarjeta (opcional)<input name="regalo" /></label>
+            <label class="check ancho"><input type="checkbox" name="rgpd" required /><span>Acepto la <a href="/politica-privacidad" target="_blank">política de privacidad</a>.</span></label>
+            <p class="error ancho" data-datos-error role="alert" hidden>Faltan datos para poder enviarte la caja.</p>
           </fieldset>
-          <p class="aviso18" data-solo-bebida hidden>Lleva alcohol: solo para mayores de 18 años. Al pagar confirmas que tienes 18 años o más.</p>
+          <p class="aviso18" data-solo-bebida hidden>Lleva alcohol: al pagar confirmas que tienes 18 años o más.</p>
           <div class="pago-acciones">
             <button type="submit" class="btn btn-ancho pago-btn" data-pagar>Pagar con tarjeta · <span data-r="total-btn">28 €</span></button>
             <button type="button" class="btn-linea btn-wa-linea" data-wa>Prefiero pedir por WhatsApp</button>
@@ -140,8 +166,8 @@
             <p style="margin:0 0 10px"><b>Tenemos tus datos y se ha abierto el pago en otra pestaña.</b> En cuanto nos llegue el pago te escribimos por WhatsApp para confirmar el día de entrega. Si no se ha abierto, <a data-reabrir href="#">pulsa aquí para pagar</a>.</p>
             <a class="btn-linea btn-ancho" style="justify-content:center;text-align:center" rel="noopener" href="https://wa.me/34711223655">¿Alguna duda? Escríbenos por WhatsApp</a>
           </div>
-          <p class="letra-chica" data-r="texto-pago">Te llevamos a la página segura de SumUp para pagar con tarjeta, Apple Pay o Google Pay. No guardamos tu tarjeta. Primero nos dejas tus datos de entrega y después pagas.</p>
-          <p class="letra-chica">Todos llevan gluten; los pestiños, sésamo. <a href="/">← Seguir mirando</a></p>
+          <p class="letra-chica" style="text-align:center" data-r="texto-pago">Pago seguro con SumUp: tarjeta, Apple Pay o Google Pay.</p>
+          <p class="letra-chica" style="text-align:center">Alérgenos: gluten; los pestiños, sésamo.</p>
         </div>
       </form>
     </div>
@@ -245,7 +271,7 @@
         $('[data-r="bebida-txt"]').textContent = BEBIDA[radio('bebida')][1];
         $('[data-r="siempre-van"]').textContent = 'Además, siempre van: roscos fritos (400 g) y roscos de vino (≈ 300 g)' + (c.extra ? '; y ' + c.extra : '') + '.';
         $('[data-r="precio-capital"]').textContent = c.precio + ' € · entrega gratis';
-        $('[data-r="precio-fuera"]').textContent = (c.precio + c.envio) + ' € · ' + c.precio + ' € + ' + c.envio + ' € de envío';
+        $('[data-r="precio-fuera"]').textContent = (c.precio + c.envio) + ' € · por Correos';
         $('[data-r="cada-una"]').textContent = c.precio + ' € cada una';
         $$('[data-r="cajas"]').forEach(function (o) { o.textContent = cajas(n); });
         $('[data-n="-1"]').disabled = n <= 1;
@@ -261,11 +287,13 @@
         $('[data-pagar]').classList.toggle('btn-wa', !conEnlace);
         $('[data-wa]').hidden = !conEnlace;
         $$('[data-solo-fuera]').forEach(function (el) { el.hidden = !fuera(); });
-        $('[data-r="texto-pago"]').textContent = conEnlace
-          ? 'Te llevamos a la página segura de SumUp para pagar con tarjeta, Apple Pay o Google Pay. No guardamos tu tarjeta. Primero nos dejas tus datos de entrega y después pagas.'
-          : (n > 1 || conCodigo
-            ? 'Con varias cajas o con código de descuento el pedido se cierra por WhatsApp: se abre con tu pedido ya escrito y allí te mandamos el enlace de pago con el total exacto.'
-            : 'Se abre WhatsApp con tu pedido ya escrito. Allí te pedimos el nombre y la dirección y te mandamos el enlace de pago (tarjeta, Apple Pay o Google Pay).');
+        $('[data-r="texto-pago"]').textContent = conEnlace ? 'Pago seguro con SumUp: tarjeta, Apple Pay o Google Pay.' : 'Con varias cajas o con código, te mandamos el enlace de pago por WhatsApp.';
+        var lin = cajas(n) + ' · pestiños ' + NOMBRES[radio('p')] + ' · borrachuelos ' + NOMBRES[radio('b')] + (c.bebida ? ' · ' + BEBIDA[radio('bebida')][0] : '') + ' · ' + (fuera() ? 'envío por Correos' : 'entrega en Málaga');
+        $('[data-r="res-nombre"]').textContent = c.nombre;
+        $('[data-r="res-linea"]').textContent = lin;
+        $('[data-r="res-total"]').textContent = eur(total());
+        var rd = $('[data-r="res-descuento"]'); rd.hidden = !conCodigo; rd.textContent = conCodigo ? 'Código ' + CODIGO + ': −' + eur(rebaja()) : '';
+        $('[data-cambiar]').href = '/?caja=' + radio('caja') + '#receta';
       }
       function aplicarCodigo() {
         var c = $('#codigo').value.replace(/[\s-]/g, '').toUpperCase();

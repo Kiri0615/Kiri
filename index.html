@@ -69,11 +69,124 @@
             </div>
           </div>
         </div>
-        <a class="moneda" href="#mesa-llena" style="background:var(--tinta);color:var(--miel);text-decoration:none" aria-label="Mesa Llena, 80 €"><b>80 €</b><small>Mesa Llena</small></a>
+        <div class="trio-cajas" aria-label="Nuestras tres cajas">
+          <style>
+            .trio-cajas{display:flex;gap:14px;align-items:flex-end;margin-bottom:24px;animation:sube .9s .15s cubic-bezier(.2,.8,.2,1) both}
+            .trio-cajas a{display:block;width:190px;background:var(--crema);border:2px solid var(--tinta);padding:7px 7px 6px;box-shadow:6px 6px 0 var(--tinta);color:var(--tinta);text-decoration:none;transition:transform .3s}
+            .trio-cajas a:nth-child(1){transform:rotate(-3deg)}
+            .trio-cajas a:nth-child(2){transform:rotate(2deg) translateY(-14px)}
+            .trio-cajas a:nth-child(3){transform:rotate(-1.5deg)}
+            .trio-cajas a:hover{transform:scale(1.05) rotate(0)}
+            .trio-cajas img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+            .trio-cajas b{display:block;font:700 19px/1.1 var(--mano);margin-top:5px}
+            .trio-cajas small{font:500 13px/1 var(--mono)}
+            @media (max-width:1100px){.trio-cajas a{width:140px}}
+            @media (max-width:720px){.trio-cajas{width:100%;justify-content:center;gap:8px;margin:8px 0 0}.trio-cajas a{width:31%;padding:4px 4px 3px;box-shadow:3px 3px 0 var(--tinta)}.trio-cajas b{font-size:15px}.trio-cajas small{font-size:11px}}
+          </style>
+          <a href="/?caja=siempre#receta" data-trio="siempre"><img src="/img/cajas/caja-abierta-600.webp" alt="La caja de siempre abierta" width="600" height="450" /><b>La de siempre</b><small>28 €</small></a>
+          <a href="/#caja-sobremesa" data-trio="sobremesa"><img src="/img/cajas/sobremesa-anis-43-600.webp" alt="La Caja Sobremesa con anís y mantecados" width="600" height="450" /><b>Sobremesa</b><small>62 €</small></a>
+          <a href="/#mesa-llena" data-trio="mesa-llena"><img src="/img/cajas/mesa-llena-arbol-600.webp" alt="La caja Mesa Llena en la mesa de Navidad" width="600" height="450" /><b>Mesa Llena</b><small>80 €</small></a>
+        </div>
       </div>
     </section>
 
     <!-- Nos han visto en -->
+    <section class="seccion" id="receta" aria-labelledby="receta-titulo">
+      <div class="envoltura">
+        <div class="receta-cab">
+          <h2 class="titulo wonk" id="receta-titulo">Receta para regalar</h2>
+          <p class="mano">pa' quien tú quieras</p>
+        </div>
+        <div class="receta">
+          <div class="collage collage-cajas">
+            <style>
+              .collage-cajas .f2 img,.collage-cajas .f3 img{aspect-ratio:4/3}
+              .collage-cajas img{transition:opacity .25s}
+              .collage-cajas.cambiando img{opacity:0}
+              .collage-cajas .nota-foto{grid-column:1/7;font:400 13px/1.5 var(--mono);color:var(--gris);margin:0}
+              .segmento-cajas{display:grid;grid-template-columns:repeat(3,1fr)}
+              .segmento-cajas span{flex-direction:column;line-height:1.2;text-align:center;padding:8px 4px;min-width:0}
+              .segmento-cajas small{display:block;font-size:12px;opacity:.8;margin-top:2px}
+              .fila-nueva{display:inline-block;background:var(--rojo);color:var(--crema);font:500 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:4px 6px;margin-left:6px;vertical-align:middle}
+            </style>
+            <figure class="f1"><img data-foto="f1" src="/img/cajas/caja-abierta-1000.webp" srcset="/img/cajas/caja-abierta-600.webp 600w, /img/cajas/caja-abierta-1000.webp 1000w" sizes="(min-width: 900px) 560px, 92vw" alt="La caja abierta con las tarrinas de pestiños, borrachuelos, roscos fritos y roscos de vino" width="1000" height="750" loading="lazy" /><figcaption data-pie="f1">la caja, por dentro</figcaption></figure>
+            <figure class="f2"><img data-foto="f2" src="/img/cajas/borrachuelos-600.webp" alt="Borrachuelos caseros con azúcar" width="1000" height="750" loading="lazy" /><figcaption data-pie="f2">borrachuelos</figcaption></figure>
+            <figure class="f3"><img data-foto="f3" src="/img/cajas/roscos-vino-600.webp" alt="Roscos de vino espolvoreados con azúcar glas" width="1000" height="750" loading="lazy" /><figcaption data-pie="f3">roscos de vino</figcaption></figure>
+            <p class="nota-foto" data-nota-foto hidden></p>
+          </div>
+
+          <form class="ficha" action="/pedido" method="get" data-ficha>
+            <span id="caja-sobremesa" aria-hidden="true"></span><span id="mesa-llena" aria-hidden="true"></span>
+            <div>
+              <p class="etiqueta">Elige tu caja</p>
+              <div class="segmento segmento-cajas" role="radiogroup" aria-label="Qué caja quieres" style="margin-top:10px">
+                <label><input type="radio" name="caja" value="siempre" checked /><span>La de siempre<small>28 €</small></span></label>
+                <label><input type="radio" name="caja" value="sobremesa" /><span>Sobremesa<small>62 €</small></span></label>
+                <label><input type="radio" name="caja" value="mesa-llena" /><span>Mesa Llena<small>80 €</small></span></label>
+              </div>
+              <p class="letra-chica" style="margin-top:8px" data-caja-texto>Pestiños, borrachuelos, roscos fritos y roscos de vino.</p>
+            </div>
+            <div>
+              <p class="etiqueta" data-etiqueta-ing>Ingredientes · ≈ 1,5 kg</p>
+              <ul class="ingredientes">
+              <li>
+                <div class="fila"><b>Pestiños</b><small data-gramos="p">400 g</small></div>
+                <p>Masa frita con ajonjolí y matalahúva.</p>
+                <div class="segmento" role="radiogroup" aria-label="Pestiños: miel o azúcar">
+                  <label><input type="radio" name="p" value="miel" checked /><span>con miel</span></label>
+                  <label><input type="radio" name="p" value="azucar" /><span>con azúcar</span></label>
+                </div>
+              </li>
+              <li>
+                <div class="fila"><b>Borrachuelos</b><small data-gramos="b">400 g</small></div>
+                <p>Con vino moscatel. Elige el relleno.</p>
+                <div class="segmento" role="radiogroup" aria-label="Borrachuelos: relleno de cabello de ángel o de batata">
+                  <label><input type="radio" name="b" value="cabello" checked /><span>cabello de ángel</span></label>
+                  <label><input type="radio" name="b" value="batata" /><span>batata</span></label>
+                </div>
+              </li>
+                <li><div class="fila"><b>Roscos fritos</b><small>400 g</small></div><p>Los de siempre, rebozados en azúcar.</p></li>
+                <li><div class="fila"><b>Roscos de vino</b><small>≈ 300 g</small></div><p>Con vino dulce de Málaga.</p></li>
+                <li data-solo="sobremesa mesa-llena" hidden><div class="fila"><b>Mantecados</b><small>450 g</small></div><p>Mantecados de doble canela de Sancho Melero.</p></li>
+                <li data-solo="mesa-llena" hidden><div class="fila"><b>Mazapanes, hojaldrinas y turrón <span class="fila-nueva">Mesa Llena</span></b><small>Daver</small></div><p>Del obrador Daver, en Ronda.</p></li>
+                <li data-solo="sobremesa mesa-llena" hidden>
+                  <div class="fila"><b>Y para brindar</b><small data-bebida-tam>1 L</small></div>
+                  <p data-bebida-texto>Anís dulce El Tajo, de la destilería de Ronda.</p>
+                  <div class="segmento" role="radiogroup" aria-label="Bebida: anís o vino dulce">
+                    <label><input type="radio" name="bebida" value="anis" checked /><span>anís El Tajo</span></label>
+                    <label><input type="radio" name="bebida" value="vino" /><span>vino dulce</span></label>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <p class="etiqueta">¿Dónde la quieres?</p>
+              <div class="segmento" role="radiogroup" aria-label="Dónde la quieres" style="margin-top:10px">
+                <label><input type="radio" name="z" value="capital" checked /><span data-zona-precio="capital">Málaga y alrededores · 28 €</span></label>
+                <label><input type="radio" name="z" value="fuera" /><span data-zona-precio="fuera">Resto de España · 30 €</span></label>
+              </div>
+              <p class="letra-chica" style="margin-top:8px" data-zona-texto>Málaga capital y Torremolinos: te la llevamos gratis el martes o el jueves.</p>
+            </div>
+            <div class="ficha-total">
+              <div class="contador" role="group" aria-label="Número de cajas">
+                <button type="button" data-n="-1" aria-label="Una caja menos">−</button>
+                <output data-cajas>1 caja</output>
+                <button type="button" data-n="1" aria-label="Una caja más">+</button>
+              </div>
+              <input type="hidden" name="n" value="1" />
+              <output data-total>28 €</output>
+            </div>
+            <button type="submit" class="btn btn-ancho" data-meter>Ir a pagar · <span data-total>28</span> € →</button>
+            <a href="/pedido" class="btn btn-tinta btn-ancho" data-ir hidden>Ir a pagar · <span data-total>28</span> € →</a>
+            <button type="button" class="deshacer" data-deshacer hidden>Cambiar algo</button>
+            <p class="letra-chica" style="text-align:center" data-solo="sobremesa mesa-llena" hidden>Lleva alcohol: solo para mayores de 18 años.</p>
+            <p class="letra-chica" style="text-align:center">Pagas con tarjeta, Apple Pay o Google Pay, o por WhatsApp.</p>
+            <p class="sr" role="status" data-estado></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
     <section class="medios" aria-labelledby="medios-titulo">
       <style>
         .medios{padding:26px 0;border-bottom:1.5px solid var(--tinta);background:var(--papel)}
@@ -208,101 +321,6 @@
     </section>
 
     <!-- Receta para regalar: qué lleva y comprar, en un sitio -->
-    <section class="seccion" id="receta" aria-labelledby="receta-titulo" style="padding-top:0">
-      <div class="envoltura">
-        <div class="receta-cab">
-          <h2 class="titulo wonk" id="receta-titulo">Receta para regalar</h2>
-          <p class="mano">pa' quien tú quieras</p>
-        </div>
-        <div class="receta">
-          <div class="collage collage-cajas">
-            <style>
-              .collage-cajas .f2 img,.collage-cajas .f3 img{aspect-ratio:4/3}
-              .collage-cajas img{transition:opacity .25s}
-              .collage-cajas.cambiando img{opacity:0}
-              .collage-cajas .nota-foto{grid-column:1/7;font:400 13px/1.5 var(--mono);color:var(--gris);margin:0}
-              .segmento-cajas{display:grid;grid-template-columns:repeat(3,1fr)}
-              .segmento-cajas span{flex-direction:column;line-height:1.2;text-align:center;padding:8px 4px;min-width:0}
-              .segmento-cajas small{display:block;font-size:12px;opacity:.8;margin-top:2px}
-              .fila-nueva{display:inline-block;background:var(--rojo);color:var(--crema);font:500 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:4px 6px;margin-left:6px;vertical-align:middle}
-            </style>
-            <figure class="f1"><img data-foto="f1" src="/img/cajas/caja-abierta-1000.webp" srcset="/img/cajas/caja-abierta-600.webp 600w, /img/cajas/caja-abierta-1000.webp 1000w" sizes="(min-width: 900px) 560px, 92vw" alt="La caja abierta con las tarrinas de pestiños, borrachuelos, roscos fritos y roscos de vino" width="1000" height="750" loading="lazy" /><figcaption data-pie="f1">la caja, por dentro</figcaption></figure>
-            <figure class="f2"><img data-foto="f2" src="/img/cajas/borrachuelos-600.webp" alt="Borrachuelos caseros con azúcar" width="1000" height="750" loading="lazy" /><figcaption data-pie="f2">borrachuelos</figcaption></figure>
-            <figure class="f3"><img data-foto="f3" src="/img/cajas/roscos-vino-600.webp" alt="Roscos de vino espolvoreados con azúcar glas" width="1000" height="750" loading="lazy" /><figcaption data-pie="f3">roscos de vino</figcaption></figure>
-            <p class="nota-foto" data-nota-foto hidden></p>
-          </div>
-
-          <form class="ficha" action="/pedido" method="get" data-ficha>
-            <span id="caja-sobremesa" aria-hidden="true"></span><span id="mesa-llena" aria-hidden="true"></span>
-            <div>
-              <p class="etiqueta">Elige tu caja</p>
-              <div class="segmento segmento-cajas" role="radiogroup" aria-label="Qué caja quieres" style="margin-top:10px">
-                <label><input type="radio" name="caja" value="siempre" checked /><span>La de siempre<small>28 €</small></span></label>
-                <label><input type="radio" name="caja" value="sobremesa" /><span>Sobremesa<small>62 €</small></span></label>
-                <label><input type="radio" name="caja" value="mesa-llena" /><span>Mesa Llena<small>80 €</small></span></label>
-              </div>
-              <p class="letra-chica" style="margin-top:8px" data-caja-texto>Pestiños, borrachuelos, roscos fritos y roscos de vino.</p>
-            </div>
-            <div>
-              <p class="etiqueta" data-etiqueta-ing>Ingredientes · ≈ 1,5 kg</p>
-              <ul class="ingredientes">
-              <li>
-                <div class="fila"><b>Pestiños</b><small data-gramos="p">400 g</small></div>
-                <p>Masa frita con ajonjolí y matalahúva.</p>
-                <div class="segmento" role="radiogroup" aria-label="Pestiños: miel o azúcar">
-                  <label><input type="radio" name="p" value="miel" checked /><span>con miel</span></label>
-                  <label><input type="radio" name="p" value="azucar" /><span>con azúcar</span></label>
-                </div>
-              </li>
-              <li>
-                <div class="fila"><b>Borrachuelos</b><small data-gramos="b">400 g</small></div>
-                <p>Con vino moscatel. Elige el relleno.</p>
-                <div class="segmento" role="radiogroup" aria-label="Borrachuelos: relleno de cabello de ángel o de batata">
-                  <label><input type="radio" name="b" value="cabello" checked /><span>cabello de ángel</span></label>
-                  <label><input type="radio" name="b" value="batata" /><span>batata</span></label>
-                </div>
-              </li>
-                <li><div class="fila"><b>Roscos fritos</b><small>400 g</small></div><p>Los de siempre, rebozados en azúcar.</p></li>
-                <li><div class="fila"><b>Roscos de vino</b><small>≈ 300 g</small></div><p>Con vino dulce de Málaga.</p></li>
-                <li data-solo="sobremesa mesa-llena" hidden><div class="fila"><b>Mantecados</b><small>450 g</small></div><p>Mantecados de doble canela de Sancho Melero.</p></li>
-                <li data-solo="mesa-llena" hidden><div class="fila"><b>Mazapanes, hojaldrinas y turrón <span class="fila-nueva">Mesa Llena</span></b><small>Daver</small></div><p>Del obrador Daver, en Ronda.</p></li>
-                <li data-solo="sobremesa mesa-llena" hidden>
-                  <div class="fila"><b>Y para brindar</b><small data-bebida-tam>1 L</small></div>
-                  <p data-bebida-texto>Anís dulce El Tajo, de la destilería de Ronda.</p>
-                  <div class="segmento" role="radiogroup" aria-label="Bebida: anís o vino dulce">
-                    <label><input type="radio" name="bebida" value="anis" checked /><span>anís El Tajo</span></label>
-                    <label><input type="radio" name="bebida" value="vino" /><span>vino dulce</span></label>
-                  </div>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <p class="etiqueta">¿Dónde la quieres?</p>
-              <div class="segmento" role="radiogroup" aria-label="Dónde la quieres" style="margin-top:10px">
-                <label><input type="radio" name="z" value="capital" checked /><span data-zona-precio="capital">Málaga y alrededores · 28 €</span></label>
-                <label><input type="radio" name="z" value="fuera" /><span data-zona-precio="fuera">Resto de España · 30 €</span></label>
-              </div>
-              <p class="letra-chica" style="margin-top:8px" data-zona-texto>Málaga capital y Torremolinos: te la llevamos gratis el martes o el jueves.</p>
-            </div>
-            <div class="ficha-total">
-              <div class="contador" role="group" aria-label="Número de cajas">
-                <button type="button" data-n="-1" aria-label="Una caja menos">−</button>
-                <output data-cajas>1 caja</output>
-                <button type="button" data-n="1" aria-label="Una caja más">+</button>
-              </div>
-              <input type="hidden" name="n" value="1" />
-              <output data-total>28 €</output>
-            </div>
-            <button type="submit" class="btn btn-ancho" data-meter>Meter en la caja · <span data-total>28</span> €</button>
-            <a href="/pedido" class="btn btn-tinta btn-ancho" data-ir hidden>Ir a pagar · <span data-total>28</span> € →</a>
-            <button type="button" class="deshacer" data-deshacer hidden>Cambiar algo</button>
-            <p class="letra-chica" style="text-align:center" data-solo="sobremesa mesa-llena" hidden>Lleva alcohol: solo para mayores de 18 años.</p>
-            <p class="letra-chica" style="text-align:center">Pagas con tarjeta, Apple Pay o Google Pay, o por WhatsApp.</p>
-            <p class="sr" role="status" data-estado></p>
-          </form>
-        </div>
-      </div>
-    </section>
 
     <!-- Fotos reales de las cajas -->
     <section class="seccion" id="cajas-reales" aria-labelledby="cajas-reales-titulo" style="padding-top:0">
@@ -595,12 +613,11 @@
       });
       f.addEventListener('submit', function (e) {
         e.preventDefault();
-        metida = true;
-        pintar();
-        f.querySelector('[data-estado]').textContent = 'Caja añadida. Ya puedes ir a pagar.';
-        f.querySelector('[data-ir]').focus();
         try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'add_to_cart', currency: 'EUR', value: n * precio(), items: [{ item_id: f.elements.caja.value, price: caja().precio, quantity: n }] }); } catch (err) {}
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var destino = url();
+        f.querySelector('[data-meter]').disabled = true;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { location.href = destino; return; }
+        setTimeout(function () { location.href = destino; }, 650);
         var capa = document.createElement('div');
         capa.className = 'estallido';
         capa.setAttribute('aria-hidden', 'true');
@@ -617,12 +634,22 @@
       f.querySelector('[data-deshacer]').addEventListener('click', function () { metida = false; pintar(); f.querySelector('[data-estado]').textContent = ''; });
       function desdeHash() {
         var h = location.hash.replace('#', ''), v = h === 'caja-sobremesa' ? 'sobremesa' : (h === 'mesa-llena' ? 'mesa-llena' : '');
+        var qc = new URLSearchParams(location.search).get('caja');
+        if (!v && (qc === 'siempre' || qc === 'sobremesa' || qc === 'mesa-llena')) v = qc;
         if (!v) return;
         f.querySelector('input[name="caja"][value="' + v + '"]').checked = true;
         pintar();
         document.getElementById('receta').scrollIntoView();
       }
       window.addEventListener('hashchange', desdeHash);
+      document.querySelectorAll('[data-trio]').forEach(function (a) {
+        a.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          f.querySelector('input[name="caja"][value="' + a.dataset.trio + '"]').checked = true;
+          pintar();
+          document.getElementById('receta').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
       document.querySelectorAll('a[href$="#caja-sobremesa"], a[href$="#mesa-llena"]').forEach(function (a) {
         a.addEventListener('click', function () { if (location.hash === a.hash) desdeHash(); });
       });
