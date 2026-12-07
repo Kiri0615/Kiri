@@ -209,7 +209,7 @@
       }
       function pintar() {
         var c = caja(), conBebida = c.bebida;
-        ['p', 'b'].forEach(function (k) { $('[data-gramos="' + k + '"]').textContent = '400 g ' + NOMBRES[radio(k)]; });
+        ['p', 'b'].forEach(function (k) { $('[data-gramos="' + k + '"]').textContent = (radio(k) === 'azucar' ? '300 g ' : '400 g ') + NOMBRES[radio(k)]; });
         $$('[data-solo-bebida]').forEach(function (el) { el.hidden = !conBebida; });
         $('[data-r="bebida-txt"]').textContent = BEBIDA[radio('bebida')][1];
         $('[data-r="siempre-van"]').textContent = 'Además, siempre van: roscos fritos (400 g) y roscos de vino (≈ 300 g)' + (c.extra ? '; y ' + c.extra : '') + '.';
