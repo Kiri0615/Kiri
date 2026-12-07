@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tu pedido · Navidad a la Malagueña</title>
-  <meta name="description" content="Encarga tu caja de dulces de Navidad malagueños en cuatro pasos y paga con tarjeta, Apple Pay o Google Pay." />
+  <meta name="description" content="Elige tu caja de dulces de Navidad malagueños (28 €, 62 € u 80 €) y paga con tarjeta, Apple Pay o Google Pay, o pídela por WhatsApp." />
   <meta name="robots" content="noindex, follow" />
   <link rel="canonical" href="https://www.xn--navidadalamalaguea-30b.com/pedido" />
   <meta name="theme-color" content="#FFF6E6" />
@@ -12,7 +12,7 @@
   <meta property="og:locale" content="es_ES" />
   <meta property="og:site_name" content="Navidad a la Malagueña" />
   <meta property="og:title" content="Tu pedido · Navidad a la Malagueña" />
-  <meta property="og:description" content="Encarga tu caja de dulces de Navidad malagueños en cuatro pasos y paga con tarjeta, Apple Pay o Google Pay." />
+  <meta property="og:description" content="Elige tu caja de dulces de Navidad malagueños (28 €, 62 € u 80 €) y paga con tarjeta, Apple Pay o Google Pay, o pídela por WhatsApp." />
   <meta property="og:url" content="https://www.xn--navidadalamalaguea-30b.com/pedido" />
   <meta property="og:image" content="https://www.xn--navidadalamalaguea-30b.com/og.png" />
   <meta property="og:image:width" content="1200" />
@@ -30,7 +30,7 @@
   <header class="cabecera">
     <div class="envoltura">
       <a class="marca" href="/" aria-label="Navidad a la Malagueña, inicio"><img src="/img/logo-sello.webp" alt="" width="48" height="48" /><span>Navidad <em>a la Malagueña</em></span></a>
-      <p class="cabecera-pago"><svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="11" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>Pedido y pago por WhatsApp</p>
+      <p class="cabecera-pago"><svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="11" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>Pago seguro con tarjeta o por WhatsApp</p>
     </div>
   </header>
 
@@ -39,6 +39,7 @@
       <aside class="pedido-lado" aria-label="Tu comanda">
         <div class="comanda">
           <div class="comanda-cab"><span>Tu comanda</span><span data-r="cajas">1 caja</span></div>
+          <p><b data-r="nombre-caja">La caja de siempre</b></p>
           <p data-r="contenido">Pestiños con miel · Borrachuelos de cabello de ángel · Roscos fritos · Roscos de vino</p>
           <p class="gris" data-r="entrega">Málaga capital y Torremolinos: entrega gratis</p>
           <p class="promo-linea" data-r="descuento" hidden></p>
@@ -47,9 +48,22 @@
       </aside>
 
       <form class="pedido-paso" novalidate data-pedido>
+        <style>
+          .cajas-elige{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:6px 0 4px}
+          .cajas-elige .zona{min-height:0}
+          .cajas-elige .zona small{font-size:12px;line-height:1.4;opacity:.85}
+          .pago-acciones{display:flex;flex-direction:column;gap:12px}
+          .btn-wa-linea{justify-content:center;min-height:56px;font-size:16px}
+          .aviso18{font-size:13px;border-left:4px solid var(--rojo);padding:6px 12px;background:var(--papel)}
+        </style>
         <div class="paso" style="border:0;padding:0;margin:0">
           <h1 class="wonk">Tu caja</h1>
-          <p class="entradilla">Elige los pestiños y el relleno de los borrachuelos. Cerramos el pedido y el pago por WhatsApp.</p>
+          <p class="entradilla">Elige la caja, los pestiños y el relleno de los borrachuelos. Paga con tarjeta o, si lo prefieres, pídela por WhatsApp.</p>
+          <div class="cajas-elige" role="radiogroup" aria-label="Qué caja quieres">
+            <label class="zona-elige"><input type="radio" name="caja" value="siempre" checked /><span class="zona"><b>La caja de siempre</b><small>Pestiños, borrachuelos, roscos fritos y roscos de vino.</small><strong>28 €</strong></span></label>
+            <label class="zona-elige"><input type="radio" name="caja" value="sobremesa" /><span class="zona"><b>Caja Sobremesa</b><small>La de siempre + mantecados de doble canela + anís o vino dulce.</small><strong>62 €</strong></span></label>
+            <label class="zona-elige"><input type="radio" name="caja" value="mesa-llena" /><span class="zona"><b>Mesa Llena</b><small>La Sobremesa + mazapanes, hojaldrinas y turrón de Daver (Ronda).</small><strong>80 €</strong></span></label>
+          </div>
           <div>
             <div class="eleccion">
               <span><b>Pestiños</b><small data-gramos="p">400 g con miel</small></span>
@@ -65,14 +79,21 @@
                 <label><input type="radio" name="b" value="batata" /><span>batata</span></label>
               </div>
             </div>
+            <div class="eleccion" data-solo-bebida hidden>
+              <span><b>Para brindar</b><small data-r="bebida-txt">Anís dulce El Tajo, 1 L</small></span>
+              <div class="segmento segmento-grande" role="radiogroup" aria-label="Bebida: anís o vino dulce">
+                <label><input type="radio" name="bebida" value="anis" checked /><span>anís El Tajo</span></label>
+                <label><input type="radio" name="bebida" value="vino" /><span>vino dulce</span></label>
+              </div>
+            </div>
           </div>
-          <p class="letra-chica">Además, siempre van: roscos fritos (400 g) y roscos de vino (≈ 300 g).</p>
+          <p class="letra-chica" data-r="siempre-van">Además, siempre van: roscos fritos (400 g) y roscos de vino (≈ 300 g).</p>
           <div class="zonas" role="radiogroup" aria-label="Dónde la quieres">
-            <label class="zona-elige"><input type="radio" name="zona" value="capital" checked /><span class="zona"><b>Málaga y alrededores</b><span>Málaga capital y Torremolinos. Te la llevamos nosotros.</span><strong>28 € · entrega gratis</strong></span></label>
-            <label class="zona-elige"><input type="radio" name="zona" value="fuera" /><span class="zona"><b>Resto de España</b><span>Por Correos, sale los lunes.</span><strong>30 € · 28 € + 2 € de envío</strong></span></label>
+            <label class="zona-elige"><input type="radio" name="zona" value="capital" checked /><span class="zona"><b>Málaga y alrededores</b><span>Málaga capital y Torremolinos. Te la llevamos nosotros.</span><strong data-r="precio-capital">28 € · entrega gratis</strong></span></label>
+            <label class="zona-elige"><input type="radio" name="zona" value="fuera" /><span class="zona"><b>Resto de España</b><span>Por Correos, sale los lunes.</span><strong data-r="precio-fuera">30 € · 28 € + 2 € de envío</strong></span></label>
           </div>
           <div class="eleccion" style="border:0">
-            <span><b>¿Cuántas cajas?</b><small>28 € cada una</small></span>
+            <span><b>¿Cuántas cajas?</b><small data-r="cada-una">28 € cada una</small></span>
             <div class="contador" role="group" aria-label="Número de cajas">
               <button type="button" data-n="-1" aria-label="Una caja menos">−</button>
               <output data-r="cajas">1 caja</output>
@@ -87,9 +108,13 @@
             </div>
             <p class="promo-msg" data-promo-msg role="status" hidden></p>
           </div>
-          <button type="submit" class="btn btn-ancho pago-btn btn-wa" data-pedir>Pedir por WhatsApp</button>
-          <p class="letra-chica">Se abre WhatsApp con tu pedido ya escrito. Allí te pedimos el nombre y la dirección y te mandamos el enlace de pago (tarjeta, Apple Pay o Google Pay). Todos llevan gluten; los pestiños, sésamo.</p>
-          <p class="letra-chica"><a href="/">← Seguir mirando</a></p>
+          <p class="aviso18" data-solo-bebida hidden>Lleva alcohol: solo para mayores de 18 años. Al pagar confirmas que tienes 18 años o más.</p>
+          <div class="pago-acciones">
+            <button type="submit" class="btn btn-ancho pago-btn" data-pagar>Pagar con tarjeta · <span data-r="total-btn">28 €</span></button>
+            <a href="https://wa.me/34711223655" class="btn-linea btn-wa-linea" rel="noopener" data-wa>Prefiero pedir por WhatsApp</a>
+          </div>
+          <p class="letra-chica" data-r="texto-pago">Te llevamos a la página segura de SumUp para pagar con tarjeta, Apple Pay o Google Pay. No guardamos tu tarjeta. Después te escribimos por WhatsApp para la dirección y el día de entrega.</p>
+          <p class="letra-chica">Todos llevan gluten; los pestiños, sésamo. <a href="/">← Seguir mirando</a></p>
         </div>
       </form>
     </div>
@@ -109,7 +134,9 @@
         <div>
           <p>La caja</p>
           <ul>
-            <li><a href="/pedido">Encargar · 28 €</a></li>
+            <li><a href="/pedido">La caja de siempre · 28 €</a></li>
+            <li><a href="/pedido?caja=sobremesa">Caja Sobremesa · 62 €</a></li>
+            <li><a href="/pedido?caja=mesa-llena">Mesa Llena · 80 €</a></li>
             <li><a href="/preguntas#envios">Envíos y plazos</a></li>
             <li><a href="mailto:navidadalamalguena@gmail.com">navidadalamalguena@gmail.com</a></li>
           </ul>
@@ -146,26 +173,68 @@
       var $ = function (s, c) { return (c || document).querySelector(s); };
       var $$ = function (s, c) { return [].slice.call((c || document).querySelectorAll(s)); };
       var fm = $('[data-pedido]');
-      var WA = '34711223655', PRECIO = 28, CORREOS = 2, n = 1, DESCUENTO = 0.10, CODIGO = 'QUILLO10', conCodigo = false;
+      var WA = '34711223655', n = 1, DESCUENTO = 0.10, CODIGO = 'QUILLO10', conCodigo = false;
+      // Precio por caja y envío por caja al resto de España
+      var CAJAS = {
+        siempre: { nombre: 'La caja de siempre', precio: 28, envio: 2, bebida: false, extra: '' },
+        sobremesa: { nombre: 'Caja Sobremesa', precio: 62, envio: 3, bebida: true, extra: 'mantecados de doble canela' },
+        'mesa-llena': { nombre: 'Mesa Llena', precio: 80, envio: 3, bebida: true, extra: 'mantecados de doble canela, mazapanes, hojaldrinas y turrón de Daver' }
+      };
+      // Enlaces de pago de SumUp, uno por importe (1 caja). Si falta el enlace, el pedido va por WhatsApp.
+      var SUMUP = { 28: '', 30: '', 62: '', 65: '', 80: '', 83: '' };
       var NOMBRES = { miel: 'con miel', azucar: 'con azúcar', cabello: 'de cabello de ángel', batata: 'de batata' };
+      var BEBIDA = { anis: ['anís El Tajo', 'Anís dulce El Tajo, 1 L'], vino: ['vino dulce Pampanito', 'Vino dulce moscatel Pampanito, D.O. Málaga, 50 cl'] };
       function radio(k) { var r = fm.querySelector('input[name="' + k + '"]:checked'); return r ? r.value : ''; }
+      function caja() { return CAJAS[radio('caja')] || CAJAS.siempre; }
+      function fuera() { return radio('zona') === 'fuera'; }
       function cajas(k) { return k + (k === 1 ? ' caja' : ' cajas'); }
-      function rebaja() { return conCodigo ? Math.round(PRECIO * n * DESCUENTO * 100) / 100 : 0; }
+      function precioUno() { return caja().precio + (fuera() ? caja().envio : 0); }
+      function rebaja() { return conCodigo ? Math.round(caja().precio * n * DESCUENTO * 100) / 100 : 0; }
       function eur(x) { return (Math.round(x * 100) / 100).toString().replace('.', ',') + ' €'; }
-      function total() { return PRECIO * n + (radio('zona') === 'fuera' ? CORREOS * n : 0) - rebaja(); }
+      function total() { return precioUno() * n - rebaja(); }
+      function enlace() { return (n === 1 && !conCodigo && SUMUP[precioUno()]) || ''; }
+      function contenido() {
+        var c = caja(), t = 'Pestiños ' + NOMBRES[radio('p')] + ' · Borrachuelos ' + NOMBRES[radio('b')] + ' · Roscos fritos · Roscos de vino';
+        if (c.extra) t += ' · ' + c.extra.charAt(0).toUpperCase() + c.extra.slice(1);
+        if (c.bebida) t += ' · ' + BEBIDA[radio('bebida')][0];
+        return t;
+      }
       function medir(ev, v) {
-        try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: ev, currency: 'EUR', value: v, items: [{ item_id: 'caja-navidad', item_name: 'Caja de dulces de Navidad', price: PRECIO, quantity: n }] }); if (typeof window.fbq === 'function') window.fbq('track', ev === 'view_item' ? 'ViewContent' : 'Contact', { value: v, currency: 'EUR' }); } catch (e) {}
+        try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: ev, currency: 'EUR', value: v, items: [{ item_id: radio('caja'), item_name: caja().nombre, price: caja().precio, quantity: n }] }); if (typeof window.fbq === 'function') window.fbq('track', ev === 'view_item' ? 'ViewContent' : (ev === 'begin_checkout' ? 'InitiateCheckout' : 'Contact'), { value: v, currency: 'EUR' }); } catch (e) {}
+      }
+      function textoWA() {
+        var c = caja();
+        var zona = fuera() ? 'resto de España, por Correos (' + c.envio + ' € por caja)' : 'Málaga capital o Torremolinos (entrega gratis)';
+        return 'Hola, buenas, quería ' + cajas(n) + ' ' + c.nombre + ': pestiños ' + NOMBRES[radio('p')] + ', borrachuelos ' + NOMBRES[radio('b')] + ', roscos fritos y roscos de vino' + (c.extra ? ', ' + c.extra : '') + (c.bebida ? ' y ' + BEBIDA[radio('bebida')][0] : '') + '.\nEntrega: ' + zona + '.\n' + (conCodigo ? 'Código promocional ' + CODIGO + ' (10 % de descuento).\n' : '') + 'Total: ' + eur(total()) + '.\n¿Me confirmáis y cómo hago el pago?';
       }
       function pintar() {
+        var c = caja(), conBebida = c.bebida;
         ['p', 'b'].forEach(function (k) { $('[data-gramos="' + k + '"]').textContent = '400 g ' + NOMBRES[radio(k)]; });
+        $$('[data-solo-bebida]').forEach(function (el) { el.hidden = !conBebida; });
+        $('[data-r="bebida-txt"]').textContent = BEBIDA[radio('bebida')][1];
+        $('[data-r="siempre-van"]').textContent = 'Además, siempre van: roscos fritos (400 g) y roscos de vino (≈ 300 g)' + (c.extra ? '; y ' + c.extra : '') + '.';
+        $('[data-r="precio-capital"]').textContent = c.precio + ' € · entrega gratis';
+        $('[data-r="precio-fuera"]').textContent = (c.precio + c.envio) + ' € · ' + c.precio + ' € + ' + c.envio + ' € de envío';
+        $('[data-r="cada-una"]').textContent = c.precio + ' € cada una';
         $$('[data-r="cajas"]').forEach(function (o) { o.textContent = cajas(n); });
         $('[data-n="-1"]').disabled = n <= 1;
-        $('[data-r="contenido"]').textContent = 'Pestiños ' + NOMBRES[radio('p')] + ' · Borrachuelos ' + NOMBRES[radio('b')] + ' · Roscos fritos · Roscos de vino';
-        $('[data-r="entrega"]').textContent = radio('zona') === 'fuera' ? 'Resto de España por Correos (2 € por caja, sale el lunes)' : 'Málaga capital y Torremolinos: entrega gratis';
+        $('[data-r="nombre-caja"]').textContent = c.nombre;
+        $('[data-r="contenido"]').textContent = contenido();
+        $('[data-r="entrega"]').textContent = fuera() ? 'Resto de España por Correos (' + c.envio + ' € por caja, sale el lunes)' : 'Málaga capital y Torremolinos: entrega gratis';
         $('[data-r="total"]').textContent = eur(total());
         var d = $('[data-r="descuento"]');
         d.hidden = !conCodigo;
         d.textContent = conCodigo ? 'Código ' + CODIGO + ': −' + eur(rebaja()) + ' (10 % de descuento)' : '';
+        var conEnlace = !!enlace();
+        $('[data-pagar]').innerHTML = conEnlace ? 'Pagar con tarjeta · <span>' + eur(total()) + '</span>' : 'Pedir por WhatsApp · <span>' + eur(total()) + '</span>';
+        $('[data-pagar]').classList.toggle('btn-wa', !conEnlace);
+        $('[data-wa]').hidden = !conEnlace;
+        $('[data-wa]').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(textoWA());
+        $('[data-r="texto-pago"]').textContent = conEnlace
+          ? 'Te llevamos a la página segura de SumUp para pagar con tarjeta, Apple Pay o Google Pay. No guardamos tu tarjeta. Después te escribimos por WhatsApp para la dirección y el día de entrega.'
+          : (n > 1 || conCodigo
+            ? 'Con varias cajas o con código de descuento el pedido se cierra por WhatsApp: se abre con tu pedido ya escrito y allí te mandamos el enlace de pago con el total exacto.'
+            : 'Se abre WhatsApp con tu pedido ya escrito. Allí te pedimos el nombre y la dirección y te mandamos el enlace de pago (tarjeta, Apple Pay o Google Pay).');
       }
       function aplicarCodigo() {
         var c = $('#codigo').value.replace(/[\s-]/g, '').toUpperCase();
@@ -180,19 +249,25 @@
       $('#codigo').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); aplicarCodigo(); } });
       fm.addEventListener('change', pintar);
       $$('[data-n]').forEach(function (b) { b.addEventListener('click', function () { n = Math.max(1, Math.min(20, n + Number(b.dataset.n))); pintar(); }); });
+      $('[data-wa]').addEventListener('click', function () { medir('generate_lead', total()); });
       fm.addEventListener('submit', function (e) {
         e.preventDefault();
-        var zona = radio('zona') === 'fuera' ? 'resto de España, por Correos (2 € por caja)' : 'Málaga capital o Torremolinos (entrega gratis)';
-        var txt = 'Hola, buenas, quería un pack de Navidad a la Malagueña: ' + cajas(n) + ' con pestiños ' + NOMBRES[radio('p')] + ', borrachuelos ' + NOMBRES[radio('b')] + ', roscos fritos y roscos de vino.\nEntrega: ' + zona + '.\n' + (conCodigo ? 'Código promocional ' + CODIGO + ' (10 % de descuento).\n' : '') + 'Total: ' + eur(total()) + '.\n¿Me confirmáis y cómo hago el pago?';
-        medir('generate_lead', total());
-        location.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(txt);
+        var url = enlace();
+        if (url) {
+          try { sessionStorage.setItem('pedido', JSON.stringify({ caja: caja().nombre, contenido: contenido(), destino: fuera() ? 'Resto de España' : 'Málaga', total: total() })); } catch (err) {}
+          medir('begin_checkout', total());
+          location.href = url;
+        } else {
+          medir('generate_lead', total());
+          location.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(textoWA());
+        }
       });
       var q = new URLSearchParams(location.search);
-      ['p', 'b'].forEach(function (k) { var x = q.get(k); var r = x && fm.querySelector('input[name="' + k + '"][value="' + x + '"]'); if (r) r.checked = true; });
+      ['caja', 'p', 'b', 'bebida'].forEach(function (k) { var x = q.get(k); var r = x && fm.querySelector('input[name="' + k + '"][value="' + x + '"]'); if (r) r.checked = true; });
       if (q.get('z') === 'fuera') fm.querySelector('input[name="zona"][value="fuera"]').checked = true;
       var qn = parseInt(q.get('n'), 10); if (qn >= 1 && qn <= 20) n = qn;
       if (q.get('codigo')) { $('#codigo').value = q.get('codigo'); aplicarCodigo(); } else { pintar(); }
-      medir('view_item', PRECIO);
+      medir('view_item', caja().precio);
     })();
   </script>
   <script src="/leads.js?v=4" defer></script>
