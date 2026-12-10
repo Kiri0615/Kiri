@@ -118,6 +118,13 @@
               <label><input type="radio" name="zona" value="fuera" /><span>Resto de España<small data-r="precio-fuera">30 € · por Correos</small></span></label>
             </div>
           </div>
+          <div>
+            <p class="bloque-titulo">¿Cómo pagas?</p>
+            <div class="segmento zona-simple" role="radiogroup" aria-label="Cómo pagas">
+              <label><input type="radio" name="pago" value="tarjeta" checked /><span>Ahora con tarjeta<small>tarjeta, Apple Pay o Google Pay</small></span></label>
+              <label><input type="radio" name="pago" value="contra" /><span>Al recibir la caja<small>contrarreembolso · +2 €</small></span></label>
+            </div>
+          </div>
           <div class="eleccion" style="border:0" hidden>
             <span><b>¿Cuántas cajas?</b><small data-r="cada-una">28 € cada una</small></span>
             <div class="contador" role="group" aria-label="Número de cajas">
@@ -226,7 +233,7 @@
       var $ = function (s, c) { return (c || document).querySelector(s); };
       var $$ = function (s, c) { return [].slice.call((c || document).querySelectorAll(s)); };
       var fm = $('[data-pedido]');
-      var WA = '34711223655', n = 1, DESCUENTO = 0.10, CODIGO = 'QUILLO10', conCodigo = false;
+      var WA = '34711223655', CONTRA = 2, n = 1, DESCUENTO = 0.10, CODIGO = 'QUILLO10', conCodigo = false;
       // Precio por caja y envío por caja al resto de España
       var CAJAS = {
         siempre: { nombre: 'La caja de siempre', precio: 28, envio: 2, bebida: false, extra: '' },
@@ -245,11 +252,12 @@
       function caja() { return CAJAS[radio('caja')] || CAJAS.siempre; }
       function fuera() { return radio('zona') === 'fuera'; }
       function cajas(k) { return k + (k === 1 ? ' caja' : ' cajas'); }
-      function precioUno() { return caja().precio + (fuera() ? caja().envio : 0); }
+      function contra() { return radio('pago') === 'contra'; }
+      function precioUno() { return caja().precio + (fuera() ? caja().envio : 0) + (contra() ? CONTRA : 0); }
       function rebaja() { return conCodigo ? Math.round(caja().precio * n * DESCUENTO * 100) / 100 : 0; }
       function eur(x) { return (Math.round(x * 100) / 100).toString().replace('.', ',') + ' €'; }
       function total() { return precioUno() * n - rebaja(); }
-      function enlace() { return (n === 1 && !conCodigo && SUMUP[precioUno()]) || ''; }
+      function enlace() { return (n === 1 && !conCodigo && !contra() && SUMUP[precioUno()]) || ''; }
       function contenido() {
         var c = caja(), t = 'Pestiños ' + NOMBRES[radio('p')] + ' · Borrachuelos ' + NOMBRES[radio('b')] + ' · Roscos fritos · Roscos de vino';
         if (c.extra) t += ' · ' + c.extra.charAt(0).toUpperCase() + c.extra.slice(1);
@@ -262,7 +270,7 @@
       function textoWA() {
         var c = caja();
         var zona = fuera() ? 'resto de España, por Correos (' + c.envio + ' € por caja)' : 'Málaga capital o Torremolinos (entrega gratis)';
-        return 'Hola, buenas, quería ' + cajas(n) + ' ' + c.nombre + ': pestiños ' + NOMBRES[radio('p')] + ', borrachuelos ' + NOMBRES[radio('b')] + ', roscos fritos y roscos de vino' + (c.extra ? ', ' + c.extra : '') + (c.bebida ? ' y ' + BEBIDA[radio('bebida')][0] : '') + '.\nEntrega: ' + zona + '.\n' + (conCodigo ? 'Código promocional ' + CODIGO + ' (10 % de descuento).\n' : '') + 'Total: ' + eur(total()) + '.\n¿Me confirmáis y cómo hago el pago?';
+        return 'Hola, buenas, quería ' + cajas(n) + ' ' + c.nombre + ': pestiños ' + NOMBRES[radio('p')] + ', borrachuelos ' + NOMBRES[radio('b')] + ', roscos fritos y roscos de vino' + (c.extra ? ', ' + c.extra : '') + (c.bebida ? ' y ' + BEBIDA[radio('bebida')][0] : '') + '.\nEntrega: ' + zona + '.\n' + (conCodigo ? 'Código promocional ' + CODIGO + ' (10 % de descuento).\n' : '') + (contra() ? 'Pago al recibir la caja (contrarreembolso, +' + CONTRA + ' € por caja).\n' : '') + 'Total: ' + eur(total()) + '.\n' + (contra() ? '¿Me confirmáis el pedido?' : '¿Me confirmáis y cómo hago el pago?');
       }
       function pintar() {
         var c = caja(), conBebida = c.bebida;
@@ -283,12 +291,12 @@
         d.hidden = !conCodigo;
         d.textContent = conCodigo ? 'Código ' + CODIGO + ': −' + eur(rebaja()) + ' (10 % de descuento)' : '';
         var conEnlace = !!enlace();
-        $('[data-pagar]').innerHTML = conEnlace ? 'Pagar con tarjeta · <span>' + eur(total()) + '</span>' : 'Pedir por WhatsApp · <span>' + eur(total()) + '</span>';
+        $('[data-pagar]').innerHTML = conEnlace ? 'Pagar con tarjeta · <span>' + eur(total()) + '</span>' : (contra() ? 'Pedir y pagar al recibir · <span>' + eur(total()) + '</span>' : 'Pedir por WhatsApp · <span>' + eur(total()) + '</span>');
         $('[data-pagar]').classList.toggle('btn-wa', !conEnlace);
         $('[data-wa]').hidden = !conEnlace;
         $$('[data-solo-fuera]').forEach(function (el) { el.hidden = !fuera(); });
-        $('[data-r="texto-pago"]').textContent = conEnlace ? 'Pago seguro con SumUp: tarjeta, Apple Pay o Google Pay.' : 'Con varias cajas o con código, te mandamos el enlace de pago por WhatsApp.';
-        var lin = cajas(n) + ' · pestiños ' + NOMBRES[radio('p')] + ' · borrachuelos ' + NOMBRES[radio('b')] + (c.bebida ? ' · ' + BEBIDA[radio('bebida')][0] : '') + ' · ' + (fuera() ? 'envío por Correos' : 'entrega en Málaga');
+        $('[data-r="texto-pago"]').textContent = contra() ? 'Pagas al recibir la caja (+' + CONTRA + ' € de contrarreembolso). Te confirmamos el pedido por WhatsApp.' : (conEnlace ? 'Pago seguro con SumUp: tarjeta, Apple Pay o Google Pay.' : 'Con varias cajas o con código, te mandamos el enlace de pago por WhatsApp.');
+        var lin = cajas(n) + ' · pestiños ' + NOMBRES[radio('p')] + ' · borrachuelos ' + NOMBRES[radio('b')] + (c.bebida ? ' · ' + BEBIDA[radio('bebida')][0] : '') + ' · ' + (fuera() ? 'envío por Correos' : 'entrega en Málaga') + (contra() ? ' · pago al recibir (+' + CONTRA + ' €)' : '');
         $('[data-r="res-nombre"]').textContent = c.nombre;
         $('[data-r="res-linea"]').textContent = lin;
         $('[data-r="res-total"]').textContent = eur(total());
@@ -331,10 +339,15 @@
         var c = caja(), ahora = new Date();
         var hora = ahora.toLocaleString('es-ES', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
         var dir = v('direccion') + ', ' + v('cp') + ' ' + v('poblacion') + (fuera() && v('provincia') ? ' (' + v('provincia') + ')' : '');
-        var tipo = url ? 'PEDIDO TARJETA (antes de pagar en SumUp)' : 'PEDIDO WHATSAPP';
+        var tipo = url ? 'PEDIDO TARJETA (antes de pagar en SumUp)' : (contra() ? 'PEDIDO CONTRARREEMBOLSO (paga al recibir)' : 'PEDIDO WHATSAPP');
         var lead = {
           nombre: v('nombre'), telefono: v('telefono'), email: v('email'), consentimiento: 'true',
           origen: tipo + ' ' + hora + ' | ' + c.nombre + ' x' + n + ' | ' + contenido() + ' | ' + (fuera() ? 'Resto de España (Correos)' : 'Málaga') + ' | ' + dir + (conCodigo ? ' | Código ' + CODIGO : '') + (v('regalo') ? ' | Regalo: ' + v('regalo') : '') + ' | Total ' + eur(total()),
+          pago: url ? 'tarjeta' : (contra() ? 'contrarreembolso' : 'whatsapp'),
+          cajas: n, pestinos: NOMBRES[radio('p')], borrachuelos: NOMBRES[radio('b')], bebida: c.bebida ? BEBIDA[radio('bebida')][0] : '',
+          envio: fuera() ? 'Resto de España (Correos)' : 'Málaga (entrega en mano)',
+          calle: v('direccion'), cp: v('cp'), poblacion: v('poblacion'), provincia: fuera() ? v('provincia') : '',
+          codigo: conCodigo ? CODIGO : '',
           direccion: dir, caja: c.nombre, contenido: contenido(), total: total(), regalo: v('regalo'),
           pagina: location.pathname, referencia: document.referrer || '', utm: location.search || '', fecha: ahora.toISOString()
         };
