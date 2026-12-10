@@ -344,11 +344,13 @@
           nombre: v('nombre'), telefono: v('telefono'), email: v('email'), consentimiento: 'true',
           origen: tipo + ' ' + hora + ' | ' + c.nombre + ' x' + n + ' | ' + contenido() + ' | ' + (fuera() ? 'Resto de España (Correos)' : 'Málaga') + ' | ' + dir + (conCodigo ? ' | Código ' + CODIGO : '') + (v('regalo') ? ' | Regalo: ' + v('regalo') : '') + ' | Total ' + eur(total()),
           pago: url ? 'tarjeta' : (contra() ? 'contrarreembolso' : 'whatsapp'),
+          cajas: n, pestinos: NOMBRES[radio('p')], borrachuelos: NOMBRES[radio('b')], bebida: c.bebida ? BEBIDA[radio('bebida')][0] : '',
+          envio: fuera() ? 'Resto de España (Correos)' : 'Málaga (entrega en mano)',
+          calle: v('direccion'), cp: v('cp'), poblacion: v('poblacion'), provincia: fuera() ? v('provincia') : '',
+          codigo: conCodigo ? CODIGO : '',
           direccion: dir, caja: c.nombre, contenido: contenido(), total: total(), regalo: v('regalo'),
-          pagina: '', referencia: document.referrer || '', utm: location.search || '', fecha: ahora.toISOString()
+          pagina: location.pathname, referencia: document.referrer || '', utm: location.search || '', fecha: ahora.toISOString()
         };
-        // La hoja actual solo guarda nombre, teléfono, email, página, origen web y UTM: el pedido completo va en «Página» para que no se pierda.
-        lead.pagina = location.pathname + ' · ' + lead.origen;
         try { if (window.nmEnviarLead) window.nmEnviarLead(lead).catch(function () {}); } catch (err) {}
         if (url) {
           medir('begin_checkout', total());
