@@ -11,7 +11,10 @@
   var WHATSAPP = '34711223655';
   var VENTANA_SEGUNDOS = 2;
   // Páginas donde la ventana estorbaría (pedido en curso, vuelta del pago y textos legales)
-  var SIN_VENTANA = /^\/(pedido|gracias|aviso-legal|condiciones-venta|politica-cookies|politica-privacidad)(\.html)?\/?$/;
+  var SIN_VENTANA = /^\/(en\/)?(pedido|order|gracias|aviso-legal|condiciones-venta|politica-cookies|politica-privacidad)(\.html)?\/?$/;
+  // Versión en inglés: las páginas de /en llevan <html lang="en"> y los textos de aquí salen en inglés
+  var EN = /^en/i.test(document.documentElement.lang || '');
+  function t(es, en) { return EN ? en : es; }
 
   function leer(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
   function guardar(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
@@ -88,15 +91,18 @@
     banner.className = 'capa-cookies';
     banner.hidden = true;
     banner.setAttribute('role', 'region');
-    banner.setAttribute('aria-label', 'Aviso de cookies');
+    banner.setAttribute('aria-label', t('Aviso de cookies', 'Cookie notice'));
     banner.innerHTML =
-      '<h2>Cookies, las justas</h2>' +
+      t('<h2>Cookies, las justas</h2>' +
       '<p>Usamos almacenamiento técnico para que la web funcione y recordar tus preferencias. Solo usamos cookies de analítica (Google Analytics) si nos das permiso. ' +
-      'Más en la <a href="/politica-cookies">política de cookies</a>.</p>' +
+      'Más en la <a href="/politica-cookies">política de cookies</a>.</p>',
+      '<h2>Just the cookies we need</h2>' +
+      '<p>We use technical storage so the site works and remembers your choices. We only use analytics cookies (Google Analytics) if you say yes. ' +
+      'More in our <a href="/politica-cookies" hreflang="es">cookie policy</a> (in Spanish).</p>') +
       '<div class="capa-botones">' +
-      '<button type="button" data-c="rechazar">Rechazar</button>' +
-      '<button type="button" data-c="configurar">Configurar</button>' +
-      '<button type="button" data-c="aceptar">Aceptar</button>' +
+      '<button type="button" data-c="rechazar">' + t('Rechazar', 'Reject') + '</button>' +
+      '<button type="button" data-c="configurar">' + t('Configurar', 'Settings') + '</button>' +
+      '<button type="button" data-c="aceptar">' + t('Aceptar', 'Accept') + '</button>' +
       '</div>';
     document.body.appendChild(banner);
 
@@ -106,18 +112,20 @@
     panel.innerHTML =
       '<div class="capa-velo" data-c="cerrar"></div>' +
       '<div class="capa-dialogo" role="dialog" aria-modal="true" aria-labelledby="cookiesTitulo">' +
-      '<button type="button" class="cerrar" data-c="cerrar" aria-label="Cerrar">✕</button>' +
-      '<h2 id="cookiesTitulo">Configurar <em>cookies</em></h2>' +
+      '<button type="button" class="cerrar" data-c="cerrar" aria-label="' + t('Cerrar', 'Close') + '">✕</button>' +
+      t('<h2 id="cookiesTitulo">Configurar <em>cookies</em></h2>', '<h2 id="cookiesTitulo">Cookie <em>settings</em></h2>') +
       '<div class="opciones">' +
       '<label><input type="checkbox" checked disabled />' +
-      '<span><b>Técnicas (siempre activas).</b><small>Necesarias para que la web funcione: recordar tu elección de cookies y tu pedido hasta que vuelvas del pago.</small></span></label>' +
+      t('<span><b>Técnicas (siempre activas).</b><small>Necesarias para que la web funcione: recordar tu elección de cookies y tu pedido hasta que vuelvas del pago.</small></span></label>',
+        '<span><b>Technical (always on).</b><small>Needed for the site to work: remembering your cookie choice and your order until you come back from paying.</small></span></label>') +
       '<label><input type="checkbox" data-c-analiticas />' +
-      '<span><b>Analíticas.</b><small>Google Analytics: nos ayuda a saber cuántas personas visitan la web, desde dónde llegan y qué páginas funcionan mejor. Solo se carga con tu permiso.</small></span></label>' +
+      t('<span><b>Analíticas.</b><small>Google Analytics: nos ayuda a saber cuántas personas visitan la web, desde dónde llegan y qué páginas funcionan mejor. Solo se carga con tu permiso.</small></span></label>',
+        '<span><b>Analytics.</b><small>Google Analytics: helps us know how many people visit the site, where they come from and which pages work best. It only loads with your permission.</small></span></label>') +
       '</div>' +
       '<div class="botones">' +
-      '<button type="button" data-c="rechazar">Rechazar todas</button>' +
-      '<button type="button" data-c="guardar">Guardar selección</button>' +
-      '<button type="button" data-c="aceptar">Aceptar todas</button>' +
+      '<button type="button" data-c="rechazar">' + t('Rechazar todas', 'Reject all') + '</button>' +
+      '<button type="button" data-c="guardar">' + t('Guardar selección', 'Save choice') + '</button>' +
+      '<button type="button" data-c="aceptar">' + t('Aceptar todas', 'Accept all') + '</button>' +
       '</div></div>';
     document.body.appendChild(panel);
 
@@ -144,7 +152,7 @@
   // ===== Botón flotante de WhatsApp (todas las páginas) =====
   var ICONO_WA = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.15h-.01a8.23 8.23 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.25-8.23 2.2 0 4.27.86 5.83 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.13-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29Z"/></svg>';
   function enlaceWhatsApp(texto) {
-    return 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(texto || '¡Hola! Tengo una pregunta sobre la caja de dulces de Navidad a la Malagueña.');
+    return 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(texto || t('¡Hola! Tengo una pregunta sobre la caja de dulces de Navidad a la Malagueña.', 'Hi! I have a question about the Navidad a la Malagueña Christmas sweets box.'));
   }
   function crearBotonWhatsApp() {
     var a = document.createElement('a');
@@ -152,8 +160,8 @@
     a.href = enlaceWhatsApp();
     a.target = '_blank';
     a.rel = 'noopener';
-    a.setAttribute('aria-label', 'Escríbenos por WhatsApp');
-    a.innerHTML = ICONO_WA + '<span>¿Dudas? Escríbenos</span>';
+    a.setAttribute('aria-label', t('Escríbenos por WhatsApp', 'Message us on WhatsApp'));
+    a.innerHTML = ICONO_WA + '<span>' + t('¿Dudas? Escríbenos', 'Questions? Message us') + '</span>';
     document.body.appendChild(a);
   }
 
@@ -163,7 +171,38 @@
     ventana = document.createElement('div');
     ventana.className = 'capa-fondo';
     ventana.hidden = true;
-    ventana.innerHTML =
+    ventana.innerHTML = EN ?
+      '<div class="capa-velo" data-v="cerrar"></div>' +
+      '<div class="capa-dialogo ventana-info" role="dialog" aria-modal="true" aria-labelledby="ventanaTitulo">' +
+      '<button type="button" class="cerrar" data-v="cerrar" aria-label="Close">✕</button>' +
+      '<div data-v-form-caja>' +
+      '<p class="ventana-etiqueta">Christmas sweets box · 28 €</p>' +
+      '<h2 id="ventanaTitulo">Want more <em>info?</em></h2>' +
+      '<p class="ventana-entradilla">Leave your details and we will message you on WhatsApp with everything.</p>' +
+      '<form novalidate data-v-form>' +
+      '<div class="sr" aria-hidden="true"><label>Do not fill in<input name="web" type="text" tabindex="-1" autocomplete="off" /></label></div>' +
+      '<label class="campo">Name<input name="nombre" type="text" autocomplete="name" placeholder="Carmen Ruiz" required />' +
+      '<span class="error" data-v-error="nombre" hidden>Tell us your name.</span></label>' +
+      '<label class="campo">Mobile (WhatsApp)<input name="telefono" type="tel" inputmode="tel" autocomplete="tel" placeholder="600 000 000" required />' +
+      '<span class="error" data-v-error="telefono" hidden>Enter a valid mobile number.</span></label>' +
+      '<label class="campo">Email<input name="email" type="email" autocomplete="email" placeholder="carmen@email.com" required />' +
+      '<span class="error" data-v-error="email" hidden>That email does not look right.</span></label>' +
+      '<label class="ventana-rgpd"><input name="rgpd" type="checkbox" required />' +
+      '<span>I have read the <a href="/politica-privacidad" hreflang="es">privacy policy</a> (in Spanish) and I want you to message me on WhatsApp and by email about the box.</span></label>' +
+      '<span class="error" data-v-error="rgpd" hidden>We need your permission to message you.</span>' +
+      '<button type="submit" class="btn btn-tinta btn-ancho" data-v-enviar>Send me more info</button>' +
+      '</form>' +
+      '</div>' +
+      '<div class="ventana-ok" data-v-ok hidden>' +
+      '<h2>You’re on the list, <em data-v-nombre>friend</em>!</h2>' +
+      '<p class="ventana-entradilla">We will message you very soon on WhatsApp. If you don’t want to wait, you can order your box now.</p>' +
+      '</div>' +
+      '<div class="ventana-o"><span>or if you already know</span></div>' +
+      '<a class="btn btn-miel btn-ancho" href="/en/order" data-v-pagar>Order and pay · 28 €</a>' +
+      '<p class="ventana-pago">Secure payment by card, Apple Pay or Google Pay. Free delivery in Málaga city and Torremolinos.</p>' +
+      '<a class="ventana-wa" href="' + enlaceWhatsApp('Hi! I would like more information about the Navidad a la Malagueña Christmas sweets box.') + '" target="_blank" rel="noopener">' + ICONO_WA + 'I’d rather ask on WhatsApp</a>' +
+      '<p class="info-legal" data-v-legal>Data controller: Asociación Junior Empresa Vyseon. Purpose: replying to you and, if you go ahead, handling your order. Legal basis: your consent. We do not share your data. Rights of access, rectification and erasure in our <a href="/politica-privacidad" hreflang="es">privacy policy</a> (in Spanish).</p>' +
+      '</div>' :
       '<div class="capa-velo" data-v="cerrar"></div>' +
       '<div class="capa-dialogo ventana-info" role="dialog" aria-modal="true" aria-labelledby="ventanaTitulo">' +
       '<button type="button" class="cerrar" data-v="cerrar" aria-label="Cerrar">✕</button>' +
@@ -233,7 +272,7 @@
         telefono: form.elements.telefono.value.trim(),
         email: form.elements.email.value.trim(),
         consentimiento: 'true',
-        origen: 'VENTANA 2 s · pide más información',
+        origen: (EN ? '[EN] ' : '') + 'VENTANA 2 s · pide más información',
         pagina: location.pathname,
         referencia: document.referrer || '',
         utm: location.search || '',
@@ -241,14 +280,14 @@
       };
       var btn = ventana.querySelector('[data-v-enviar]');
       btn.disabled = true;
-      btn.textContent = 'Precalentando el horno…';
+      btn.textContent = t('Precalentando el horno…', 'Warming up the oven…');
       var tope = new Promise(function (r) { setTimeout(r, 2500); });
       Promise.race([window.nmEnviarLead(data).catch(function () {}), tope]).then(function () {
         guardar('nm_apuntado', '1');
         ventana.querySelector('[data-v-nombre]').textContent = data.nombre.split(' ')[0];
         ventana.querySelector('[data-v-form-caja]').hidden = true;
         ventana.querySelector('[data-v-ok]').hidden = false;
-        ventana.querySelector('.ventana-o span').textContent = '¿Te animas ya?';
+        ventana.querySelector('.ventana-o span').textContent = t('¿Te animas ya?', 'Ready to order?');
         ventana.querySelector('[data-v-pagar]').focus();
         if (typeof window.fbq === 'function') { try { window.fbq('track', 'Lead'); } catch (err) {} }
         if (typeof window.gtag === 'function') { try { window.gtag('event', 'generate_lead'); } catch (err) {} }

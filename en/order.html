@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order your box · Navidad a la Malagueña</title>
+  <meta name="description" content="Order your box of homemade Christmas sweets from Málaga: free delivery in Málaga city and Torremolinos, shipping by Correos to the rest of Spain." />
+  <meta name="robots" content="noindex, follow" />
+  <link rel="canonical" href="https://www.xn--navidadalamalaguea-30b.com/en/order" />
+  <link rel="alternate" hreflang="es" href="https://www.xn--navidadalamalaguea-30b.com/pedido" />
+  <link rel="alternate" hreflang="en" href="https://www.xn--navidadalamalaguea-30b.com/en/order" />
+  <link rel="alternate" hreflang="x-default" href="https://www.xn--navidadalamalaguea-30b.com/pedido" />
+  <meta name="theme-color" content="#FFF6E6" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="en_GB" />
+  <meta property="og:locale:alternate" content="es_ES" />
+  <meta property="og:site_name" content="Navidad a la Malagueña" />
+  <meta property="og:title" content="Order your box · Navidad a la Malagueña" />
+  <meta property="og:description" content="Order your box of homemade Christmas sweets from Málaga: free delivery in Málaga city and Torremolinos, shipping by Correos to the rest of Spain." />
+  <meta property="og:url" content="https://www.xn--navidadalamalaguea-30b.com/en/order" />
+  <meta property="og:image" content="https://www.xn--navidadalamalaguea-30b.com/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/favicon.ico?v=3" sizes="any" />
+  <link rel="icon" href="/icon-192.png?v=3" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
+  <link rel="preload" href="/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/dm-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/recetario.css?v=18" />
+</head>
+<body>
+  <a class="salto" href="#contenido">Skip to content</a>
+  <header class="cabecera">
+    <div class="envoltura">
+      <a class="marca" href="/en" aria-label="Navidad a la Malagueña, home"><img src="/img/logo-sello.webp" alt="" width="48" height="48" /><span>Navidad <em>a la Malagueña</em></span></a>
+      <p class="cabecera-pago"><svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="11" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>Secure payment by card or via WhatsApp</p>
+    </div>
+  </header>
+
+  <main id="contenido" class="envoltura pedido pedido-wa">
+    <div class="pedido-cuerpo">
+      <aside class="pedido-lado" aria-label="Your order" hidden>
+        <div class="comanda">
+          <div class="comanda-cab"><span>Your order</span><span data-r="cajas">1 box</span></div>
+          <p><b data-r="nombre-caja">The classic box</b></p>
+          <p data-r="contenido">Pestiños with honey · Borrachuelos with angel hair jam · Roscos fritos · Roscos de vino</p>
+          <p class="gris" data-r="entrega">Málaga city and Torremolinos: free delivery</p>
+          <p class="promo-linea" data-r="descuento" hidden></p>
+          <div class="comanda-total"><span>Total <small>VAT incl.</small></span><output data-r="total">28 €</output></div>
+        </div>
+      </aside>
+
+      <form class="pedido-paso" novalidate data-pedido>
+        <style>
+          .cajas-elige{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:6px 0 4px}
+          .cajas-elige .zona{min-height:0}
+          .cajas-elige .zona small{font-size:12px;line-height:1.4;opacity:.85}
+          .pago-acciones{display:flex;flex-direction:column;gap:12px}
+          .btn-wa-linea{justify-content:center;min-height:56px;font-size:16px}
+          .aviso18{font-size:13px;border-left:4px solid var(--gris);padding:6px 12px;background:var(--papel)}
+          .pedido-wa .pedido-cuerpo{display:block;max-width:640px;margin:0 auto}
+          .pedido-wa .pedido-paso{max-width:none}
+          .resumen-pedido{border:2px solid var(--tinta);background:var(--papel);padding:16px 18px;display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center}
+          .resumen-pedido .linea{grid-column:1/2;margin:0;font:400 14px/1.5 var(--mono);color:var(--tinta)}
+          .resumen-pedido b{font:700 20px/1.2 var(--serif)}
+          .resumen-pedido output{grid-row:1/3;grid-column:2;font:900 34px/1 var(--serif);color:var(--tinta);text-align:right}
+          .resumen-pedido a{grid-column:1/-1;font:400 13px/1 var(--mono);color:var(--gris)}
+          .resumen-pedido .promo-linea{grid-column:1/-1;margin:0;font-size:13px}
+          .zona-simple{display:grid;grid-template-columns:1fr 1fr}
+          .zona-simple input:checked + span{background:var(--tinta)}
+          .zona-simple span{flex-direction:column;line-height:1.25;padding:10px 8px;text-align:center}
+          .zona-simple small{display:block;font-size:12px;opacity:.8}
+          .pedido-wa .paso h1{font-size:clamp(28px,3.4vw,40px)}
+          .bloque-titulo{font:700 18px/1.2 var(--serif);margin:0 0 8px}
+          .btn-wa-linea{min-height:0;border:0;background:none;text-decoration:underline;font-size:14px;color:var(--tinta);padding:6px}
+        </style>
+        <div class="paso" style="border:0;padding:0;margin:0">
+          <h1 class="wonk">Your order</h1>
+          <div class="resumen-pedido">
+            <b data-r="res-nombre">The classic box</b>
+            <output data-r="res-total">28 €</output>
+            <p class="linea" data-r="res-linea">1 box · pestiños with honey · borrachuelos with angel hair jam</p>
+            <p class="promo-linea" data-r="res-descuento" hidden></p>
+            <a href="/en#receta" data-cambiar>Change something</a>
+          </div>
+          <div hidden data-eleccion-oculta>
+          <div class="cajas-elige" role="radiogroup" aria-label="Which box you want">
+            <label class="zona-elige"><input type="radio" name="caja" value="siempre" checked /><span class="zona"><b>The classic box</b><small>Pestiños, borrachuelos, roscos fritos and roscos de vino.</small><strong>28 €</strong></span></label>
+            <label class="zona-elige"><input type="radio" name="caja" value="sobremesa" /><span class="zona"><b>Sobremesa box</b><small>The classic + double-cinnamon mantecados + anís or sweet wine.</small><strong>62 €</strong></span></label>
+            <label class="zona-elige"><input type="radio" name="caja" value="mesa-llena" /><span class="zona"><b>Mesa Llena</b><small>The Sobremesa + marzipan, hojaldrinas and turrón from Daver (Ronda).</small><strong>80 €</strong></span></label>
+          </div>
+          <div>
+            <div class="eleccion">
+              <span><b>Pestiños</b><small data-gramos="p">400 g with honey</small></span>
+              <div class="segmento segmento-grande" role="radiogroup" aria-label="Pestiños: honey or sugar">
+                <label><input type="radio" name="p" value="miel" checked /><span>with honey</span></label>
+                <label><input type="radio" name="p" value="azucar" /><span>with sugar</span></label>
+              </div>
+            </div>
+            <div class="eleccion">
+              <span><b>Borrachuelos</b><small data-gramos="b">400 g with angel hair jam</small></span>
+              <div class="segmento segmento-grande" role="radiogroup" aria-label="Borrachuelos: angel hair jam or sweet potato filling">
+                <label><input type="radio" name="b" value="cabello" checked /><span>angel hair jam</span></label>
+                <label><input type="radio" name="b" value="batata" /><span>sweet potato</span></label>
+              </div>
+            </div>
+            <div class="eleccion" data-solo-bebida hidden>
+              <span><b>For a toast</b><small data-r="bebida-txt">El Tajo sweet anís, 1 L</small></span>
+              <div class="segmento segmento-grande" role="radiogroup" aria-label="Drink: anís or sweet wine">
+                <label><input type="radio" name="bebida" value="anis" checked /><span>El Tajo anís</span></label>
+                <label><input type="radio" name="bebida" value="vino" /><span>sweet wine</span></label>
+              </div>
+            </div>
+          </div>
+          <p class="letra-chica" data-r="siempre-van">Always included too: roscos fritos (400 g) and roscos de vino (≈ 300 g).</p>
+          </div>
+          <div>
+            <p class="bloque-titulo">Where should it go?</p>
+            <div class="segmento zona-simple" role="radiogroup" aria-label="Where should it go">
+              <label><input type="radio" name="zona" value="capital" checked /><span>Málaga area<small data-r="precio-capital">28 € · free delivery</small></span></label>
+              <label><input type="radio" name="zona" value="fuera" /><span>Rest of Spain<small data-r="precio-fuera">30 € · by Correos</small></span></label>
+            </div>
+          </div>
+          <div>
+            <p class="bloque-titulo">How would you like to pay?</p>
+            <div class="segmento zona-simple" role="radiogroup" aria-label="How would you like to pay">
+              <label><input type="radio" name="pago" value="tarjeta" checked /><span>Now by card<small>card, Apple Pay or Google Pay</small></span></label>
+              <label><input type="radio" name="pago" value="contra" /><span>On delivery<small>cash on delivery · +2 €</small></span></label>
+            </div>
+          </div>
+          <div class="eleccion" style="border:0" hidden>
+            <span><b>How many boxes?</b><small data-r="cada-una">28 € each</small></span>
+            <div class="contador" role="group" aria-label="Number of boxes">
+              <button type="button" data-n="-1" aria-label="One box less">−</button>
+              <output data-r="cajas">1 box</output>
+              <button type="button" data-n="1" aria-label="One box more">+</button>
+            </div>
+          </div>
+          <div class="promo">
+            <label for="codigo">Discount code (optional)</label>
+            <div class="promo-fila">
+              <input id="codigo" name="codigo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" />
+              <button type="button" class="btn-linea" data-aplicar>Apply</button>
+            </div>
+            <p class="promo-msg" data-promo-msg role="status" hidden></p>
+          </div>
+          <fieldset class="datos-envio" data-datos>
+            <style>
+              .datos-envio{border:2px solid var(--tinta);background:var(--papel);padding:16px;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+              .datos-envio legend{font:700 20px/1 var(--serif);padding:0 6px}
+              .datos-envio .ancho{grid-column:1/-1}
+              .datos-envio .campo input{min-height:46px}
+              .datos-envio .check{display:flex;gap:10px;align-items:flex-start;font-size:13px}
+              .datos-envio .check input{width:20px;height:20px;margin-top:1px}
+              .datos-envio .error{color:var(--rojo);font-size:13px;margin:0}
+              @media (max-width:600px){.datos-envio{grid-template-columns:1fr}}
+            </style>
+            <legend>Delivery details</legend>
+            <label class="campo ancho">Full name<input name="nombre" autocomplete="name" required /></label>
+            <label class="campo">Phone (WhatsApp)<input name="telefono" type="tel" autocomplete="tel" inputmode="tel" required /></label>
+            <label class="campo">Email<input name="email" type="email" autocomplete="email" required /></label>
+            <label class="campo ancho">Address (street, number, flat)<input name="direccion" autocomplete="street-address" required /></label>
+            <label class="campo">Postcode<input name="cp" autocomplete="postal-code" inputmode="numeric" required /></label>
+            <label class="campo">Town / city<input name="poblacion" autocomplete="address-level2" required /></label>
+            <label class="campo ancho" data-solo-fuera hidden>Province<input name="provincia" autocomplete="address-level1" /></label>
+            <label class="campo ancho" data-regalo-campo>Is it a gift? Message for the card (optional, we write it by hand)<input name="regalo" /></label>
+            <label class="check ancho"><input type="checkbox" name="rgpd" required /><span>I accept the <a href="/politica-privacidad" target="_blank" hreflang="es">privacy policy</a> (in Spanish).</span></label>
+            <p class="error ancho" data-datos-error role="alert" hidden>Some details are missing, we need them to send your box.</p>
+          </fieldset>
+          <p class="aviso18" data-solo-bebida hidden>Contains alcohol: by paying you confirm you are 18 or over.</p>
+          <div class="pago-acciones">
+            <button type="submit" class="btn btn-ancho pago-btn" data-pagar>Pay by card · <span data-r="total-btn">28 €</span></button>
+            <button type="button" class="btn-linea btn-wa-linea" data-wa>I’d rather order on WhatsApp</button>
+          </div>
+          <div class="aviso18" data-tras-pago hidden style="border-left-color:#25D366">
+            <p style="margin:0 0 10px"><b>We have your details and the payment page has opened in another tab.</b> As soon as your payment comes through we will message you on WhatsApp to confirm the delivery day. If it didn’t open, <a data-reabrir href="#">click here to pay</a>.</p>
+            <a class="btn-linea btn-ancho" style="justify-content:center;text-align:center" rel="noopener" href="https://wa.me/34711223655">Any questions? Message us on WhatsApp</a>
+          </div>
+          <p class="letra-chica" style="text-align:center" data-r="texto-pago">Secure payment with SumUp: card, Apple Pay or Google Pay.</p>
+          <p class="letra-chica" style="text-align:center">Allergens: gluten; pestiños also contain sesame.</p>
+        </div>
+      </form>
+    </div>
+  </main>
+  <footer class="pie">
+    <div class="envoltura">
+      <div class="pie-fila">
+        <a class="marca" href="/en"><img src="/img/logo-sello.webp" alt="" width="56" height="56" loading="lazy" /><span>Navidad <em>a la Malagueña</em></span></a>
+        <nav aria-label="Contact">
+          <a href="https://wa.me/34711223655?text=Hi%21%20I%20have%20a%20question%20about%20Navidad%20a%20la%20Malague%C3%B1a." rel="noopener">WhatsApp</a>
+          <a href="https://www.instagram.com/navidadalamalaguena/" rel="noopener">Instagram</a>
+          <a href="/en/faq">Shipping and FAQ</a>
+          <a href="/" hreflang="es" lang="es">Español</a>
+        </nav>
+      </div>
+      <div class="pie-columnas">
+        <div>
+          <p>The boxes</p>
+          <ul>
+            <li><a href="/en/order">The classic box · 28 €</a></li>
+            <li><a href="/en/order?caja=sobremesa">Sobremesa box · 62 €</a></li>
+            <li><a href="/en/order?caja=mesa-llena">Mesa Llena box · 80 €</a></li>
+            <li><a href="/en/faq#shipping">Shipping and delivery</a></li>
+            <li><a href="mailto:navidadalamalguena@gmail.com">navidadalamalguena@gmail.com</a></li>
+          </ul>
+        </div>
+        <div>
+          <p>More</p>
+          <ul>
+            <li><a href="/en/faq">FAQ</a></li>
+            <li><a href="/en/about">About us</a></li>
+            <li><a href="/recetario" hreflang="es">Recipes (in Spanish)</a></li>
+            <li><a href="/la-sobremesa" hreflang="es">La Sobremesa blog (in Spanish)</a></li>
+          </ul>
+        </div>
+        <div>
+          <p>Legal (in Spanish)</p>
+          <ul>
+            <li><a href="/condiciones-venta" hreflang="es">Terms of sale</a></li>
+            <li><a href="/politica-privacidad" hreflang="es">Privacy</a></li>
+            <li><a href="/politica-cookies" hreflang="es">Cookies</a> · <a href="#" data-config-cookies>settings</a></li>
+            <li><a href="/aviso-legal" hreflang="es">Legal notice</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="pie-legal">
+        <p>Asociación Junior Empresa Vyseon, inscrita en el Registro de Asociaciones de Andalucía con el n.º 15661, Sección 1.ª · CIF G75287441 · Calle Steve Jobs, 2, 29590 Campanillas (Málaga).</p>
+        <p>Historic photos from Wikimedia Commons, public domain: S. Muchart (Plaza de la Constitución, 1890-94) and J. Laurent (View of Málaga).</p>
+      </div>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var $ = function (s, c) { return (c || document).querySelector(s); };
+      var $$ = function (s, c) { return [].slice.call((c || document).querySelectorAll(s)); };
+      var fm = $('[data-pedido]');
+      var WA = '34711223655', CONTRA = 2, n = 1, DESCUENTO = 0.10, CODIGO = 'QUILLO10', conCodigo = false;
+      // Precio por caja y envío por caja al resto de España
+      var CAJAS = {
+        siempre: { nombre: 'La caja de siempre', en: 'The classic box', precio: 28, envio: 2, bebida: false, extra: '', extraEn: '' },
+        sobremesa: { nombre: 'Caja Sobremesa', en: 'Sobremesa box', precio: 62, envio: 3, bebida: true, extra: 'mantecados de doble canela', extraEn: 'double-cinnamon mantecados' },
+        'mesa-llena': { nombre: 'Mesa Llena', en: 'Mesa Llena box', precio: 80, envio: 3, bebida: true, extra: 'mantecados de doble canela, mazapanes, hojaldrinas y turrón de Daver', extraEn: 'double-cinnamon mantecados, marzipan, hojaldrinas and turrón from Daver' }
+      };
+      // Enlaces de pago de SumUp, uno por importe (1 caja). Si falta el enlace, el pedido va por WhatsApp.
+      var SUMUP = {
+        28: 'https://pay.sumup.com/r/s/QXA08BD0', 30: 'https://pay.sumup.com/r/s/QHO463IO',
+        62: 'https://pay.sumup.com/r/s/QZPI3MN1', 65: 'https://pay.sumup.com/r/s/QLO8QKV9',
+        80: 'https://pay.sumup.com/r/s/QQOSSUPI', 83: 'https://pay.sumup.com/r/s/QVGC8E43'
+      };
+      var NOMBRES = { miel: 'con miel', azucar: 'con azúcar', cabello: 'de cabello de ángel', batata: 'de batata' };
+      var BEBIDA = { anis: ['anís El Tajo', 'Anís dulce El Tajo, 1 L'], vino: ['vino dulce Pampanito', 'Vino dulce moscatel Pampanito, D.O. Málaga, 50 cl'] };
+      // Textos en inglés para la persona que compra
+      var NAMES = { miel: 'with honey', azucar: 'with sugar', cabello: 'with angel hair jam', batata: 'with sweet potato' };
+      var DRINK = { anis: ['El Tajo anís', 'El Tajo sweet anís, 1 L'], vino: ['Pampanito sweet wine', 'Pampanito Moscatel sweet wine, D.O. Málaga, 50 cl'] };
+      function radio(k) { var r = fm.querySelector('input[name="' + k + '"]:checked'); return r ? r.value : ''; }
+      function caja() { return CAJAS[radio('caja')] || CAJAS.siempre; }
+      function fuera() { return radio('zona') === 'fuera'; }
+      function cajas(k) { return k + (k === 1 ? ' box' : ' boxes'); }
+      function contra() { return radio('pago') === 'contra'; }
+      function precioUno() { return caja().precio + (fuera() ? caja().envio : 0) + (contra() ? CONTRA : 0); }
+      function rebaja() { return conCodigo ? Math.round(caja().precio * n * DESCUENTO * 100) / 100 : 0; }
+      function eur(x) { return (Math.round(x * 100) / 100).toString().replace('.', ',') + ' €'; }
+      function total() { return precioUno() * n - rebaja(); }
+      function enlace() { return (n === 1 && !conCodigo && !contra() && SUMUP[precioUno()]) || ''; }
+      function contenido() {
+        var c = caja(), t = 'Pestiños ' + NOMBRES[radio('p')] + ' · Borrachuelos ' + NOMBRES[radio('b')] + ' · Roscos fritos · Roscos de vino';
+        if (c.extra) t += ' · ' + c.extra.charAt(0).toUpperCase() + c.extra.slice(1);
+        if (c.bebida) t += ' · ' + BEBIDA[radio('bebida')][0];
+        return t;
+      }
+      function contents() {
+        var c = caja(), t = 'Pestiños ' + NAMES[radio('p')] + ' · Borrachuelos ' + NAMES[radio('b')] + ' · Roscos fritos · Roscos de vino';
+        if (c.extraEn) t += ' · ' + c.extraEn.charAt(0).toUpperCase() + c.extraEn.slice(1);
+        if (c.bebida) t += ' · ' + DRINK[radio('bebida')][0];
+        return t;
+      }
+      function medir(ev, v) {
+        try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: ev, currency: 'EUR', value: v, items: [{ item_id: radio('caja'), item_name: caja().nombre, price: caja().precio, quantity: n }] }); if (typeof window.fbq === 'function') window.fbq('track', ev === 'view_item' ? 'ViewContent' : (ev === 'begin_checkout' ? 'InitiateCheckout' : 'Contact'), { value: v, currency: 'EUR' }); } catch (e) {}
+      }
+      function textoWA() {
+        var c = caja();
+        var zona = fuera() ? 'rest of Spain, by Correos (' + c.envio + ' € per box)' : 'Málaga city or Torremolinos (free delivery)';
+        return 'Hi! I would like ' + cajas(n) + ' (' + c.en + '): pestiños ' + NAMES[radio('p')] + ', borrachuelos ' + NAMES[radio('b')] + ', roscos fritos and roscos de vino' + (c.extraEn ? ', ' + c.extraEn : '') + (c.bebida ? ' and ' + DRINK[radio('bebida')][0] : '') + '.\nDelivery: ' + zona + '.\n' + (conCodigo ? 'Promo code ' + CODIGO + ' (10 % off).\n' : '') + (contra() ? 'Payment on delivery (cash on delivery, +' + CONTRA + ' € per box).\n' : '') + 'Total: ' + eur(total()) + '.\n' + (contra() ? 'Could you confirm my order?' : 'Could you confirm and tell me how to pay?');
+      }
+      function pintar() {
+        var c = caja(), conBebida = c.bebida;
+        ['p', 'b'].forEach(function (k) { $('[data-gramos="' + k + '"]').textContent = (radio(k) === 'azucar' ? '300 g ' : '400 g ') + NAMES[radio(k)]; });
+        $$('[data-solo-bebida]').forEach(function (el) { el.hidden = !conBebida; });
+        $('[data-r="bebida-txt"]').textContent = DRINK[radio('bebida')][1];
+        $('[data-r="siempre-van"]').textContent = 'Always included too: roscos fritos (400 g) and roscos de vino (≈ 300 g)' + (c.extraEn ? '; plus ' + c.extraEn : '') + '.';
+        $('[data-r="precio-capital"]').textContent = c.precio + ' € · free delivery';
+        $('[data-r="precio-fuera"]').textContent = (c.precio + c.envio) + ' € · by Correos';
+        $('[data-r="cada-una"]').textContent = c.precio + ' € each';
+        $$('[data-r="cajas"]').forEach(function (o) { o.textContent = cajas(n); });
+        $('[data-n="-1"]').disabled = n <= 1;
+        $('[data-r="nombre-caja"]').textContent = c.en;
+        $('[data-r="contenido"]').textContent = contents();
+        $('[data-r="entrega"]').textContent = fuera() ? 'Rest of Spain by Correos (' + c.envio + ' € per box, leaves on Monday)' : 'Málaga city and Torremolinos: free delivery';
+        $('[data-r="total"]').textContent = eur(total());
+        var d = $('[data-r="descuento"]');
+        d.hidden = !conCodigo;
+        d.textContent = conCodigo ? 'Code ' + CODIGO + ': −' + eur(rebaja()) + ' (10 % off)' : '';
+        var conEnlace = !!enlace();
+        $('[data-pagar]').innerHTML = conEnlace ? 'Pay by card · <span>' + eur(total()) + '</span>' : (contra() ? 'Order and pay on delivery · <span>' + eur(total()) + '</span>' : 'Order on WhatsApp · <span>' + eur(total()) + '</span>');
+        $('[data-pagar]').classList.toggle('btn-wa', !conEnlace);
+        $('[data-wa]').hidden = !conEnlace;
+        $$('[data-solo-fuera]').forEach(function (el) { el.hidden = !fuera(); });
+        $('[data-r="texto-pago"]').textContent = contra() ? 'You pay when the box arrives (+' + CONTRA + ' € cash on delivery). We will confirm your order on WhatsApp.' : (conEnlace ? 'Secure payment with SumUp: card, Apple Pay or Google Pay.' : 'For several boxes or with a code, we send you the payment link on WhatsApp.');
+        var lin = cajas(n) + ' · pestiños ' + NAMES[radio('p')] + ' · borrachuelos ' + NAMES[radio('b')] + (c.bebida ? ' · ' + DRINK[radio('bebida')][0] : '') + ' · ' + (fuera() ? 'shipping by Correos' : 'delivery in Málaga') + (contra() ? ' · pay on delivery (+' + CONTRA + ' €)' : '');
+        $('[data-r="res-nombre"]').textContent = c.en;
+        $('[data-r="res-linea"]').textContent = lin;
+        $('[data-r="res-total"]').textContent = eur(total());
+        var rd = $('[data-r="res-descuento"]'); rd.hidden = !conCodigo; rd.textContent = conCodigo ? 'Code ' + CODIGO + ': −' + eur(rebaja()) : '';
+        $('[data-cambiar]').href = '/en?caja=' + radio('caja') + '#receta';
+      }
+      function aplicarCodigo() {
+        var c = $('#codigo').value.replace(/[\s-]/g, '').toUpperCase();
+        var msg = $('[data-promo-msg]');
+        msg.hidden = false;
+        if (!c) { conCodigo = false; msg.hidden = true; }
+        else if (c === CODIGO) { conCodigo = true; msg.setAttribute('data-ok', 'true'); msg.textContent = 'Promo code ' + CODIGO + ': 10 % off your order. Applied!'; }
+        else { conCodigo = false; msg.setAttribute('data-ok', 'false'); msg.textContent = 'We don’t recognise that code. Check it is spelled correctly.'; }
+        pintar();
+      }
+      $('[data-aplicar]').addEventListener('click', aplicarCodigo);
+      $('#codigo').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); aplicarCodigo(); } });
+      fm.addEventListener('change', pintar);
+      $$('[data-n]').forEach(function (b) { b.addEventListener('click', function () { n = Math.max(1, Math.min(20, n + Number(b.dataset.n))); pintar(); }); });
+      $('[data-wa]').addEventListener('click', function () { pedir(false); });
+      function datosOk() {
+        var campos = ['nombre', 'telefono', 'email', 'direccion', 'cp', 'poblacion', 'rgpd'], malos = [];
+        if (fuera()) campos.splice(6, 0, 'provincia');
+        campos.forEach(function (k) {
+          var el = fm.elements[k], ok = el.type === 'checkbox' ? el.checked : el.value.trim().length >= 2;
+          if (k === 'telefono') ok = el.value.replace(/\D/g, '').length >= 9;
+          if (k === 'email') ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(el.value.trim());
+          if (k === 'cp') ok = /^\d{5}$/.test(el.value.trim());
+          el.setAttribute('aria-invalid', ok ? 'false' : 'true');
+          if (!ok) malos.push(el);
+        });
+        $('[data-datos-error]').hidden = !malos.length;
+        if (malos.length) { malos[0].focus(); malos[0].scrollIntoView({ block: 'center' }); }
+        return !malos.length;
+      }
+      function pedir(conTarjeta) {
+        if (!datosOk()) return;
+        var url = conTarjeta ? enlace() : '';
+        var v = function (k) { return (fm.elements[k].value || '').trim(); };
+        var c = caja(), ahora = new Date();
+        var hora = ahora.toLocaleString('es-ES', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        var dir = v('direccion') + ', ' + v('cp') + ' ' + v('poblacion') + (fuera() && v('provincia') ? ' (' + v('provincia') + ')' : '');
+        var tipo = '[EN] ' + (url ? 'PEDIDO TARJETA (antes de pagar en SumUp)' : (contra() ? 'PEDIDO CONTRARREEMBOLSO (paga al recibir)' : 'PEDIDO WHATSAPP'));
+        var lead = {
+          nombre: v('nombre'), telefono: v('telefono'), email: v('email'), consentimiento: 'true',
+          origen: tipo + ' ' + hora + ' | ' + c.nombre + ' x' + n + ' | ' + contenido() + ' | ' + (fuera() ? 'Resto de España (Correos)' : 'Málaga') + ' | ' + dir + (conCodigo ? ' | Código ' + CODIGO : '') + (v('regalo') ? ' | Regalo: ' + v('regalo') : '') + ' | Total ' + eur(total()),
+          pago: url ? 'tarjeta' : (contra() ? 'contrarreembolso' : 'whatsapp'),
+          cajas: n, pestinos: NOMBRES[radio('p')], borrachuelos: NOMBRES[radio('b')], bebida: c.bebida ? BEBIDA[radio('bebida')][0] : '',
+          envio: fuera() ? 'Resto de España (Correos)' : 'Málaga (entrega en mano)',
+          calle: v('direccion'), cp: v('cp'), poblacion: v('poblacion'), provincia: fuera() ? v('provincia') : '',
+          codigo: conCodigo ? CODIGO : '',
+          direccion: dir, caja: c.nombre, contenido: contenido(), total: total(), regalo: v('regalo'),
+          pagina: location.pathname, referencia: document.referrer || '', utm: location.search || '', fecha: ahora.toISOString()
+        };
+        try { if (window.nmEnviarLead) window.nmEnviarLead(lead).catch(function () {}); } catch (err) {}
+        if (url) {
+          medir('begin_checkout', total());
+          var w = window.open(url, '_blank');
+          if (!w) { setTimeout(function () { location.href = url; }, 600); return; }
+          try { w.opener = null; } catch (err) {}
+          var paso = $('[data-tras-pago]');
+          paso.querySelector('[data-reabrir]').onclick = function (ev) { ev.preventDefault(); window.open(url, '_blank'); };
+          paso.hidden = false;
+          paso.scrollIntoView({ block: 'center' });
+        } else {
+          medir('generate_lead', total());
+          var txt = textoWA() + '\n\nMy details:\n' + v('nombre') + '\nTel. ' + v('telefono') + ' · ' + v('email') + '\n' + dir + (v('regalo') ? '\nGift message: ' + v('regalo') : '');
+          setTimeout(function () { location.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(txt); }, 400);
+        }
+      }
+      fm.addEventListener('submit', function (e) { e.preventDefault(); pedir(true); });
+      var q = new URLSearchParams(location.search);
+      ['caja', 'p', 'b', 'bebida'].forEach(function (k) { var x = q.get(k); var r = x && fm.querySelector('input[name="' + k + '"][value="' + x + '"]'); if (r) r.checked = true; });
+      if (q.get('z') === 'fuera') fm.querySelector('input[name="zona"][value="fuera"]').checked = true;
+      var qn = parseInt(q.get('n'), 10); if (qn >= 1 && qn <= 20) n = qn;
+      if (q.get('codigo')) { $('#codigo').value = q.get('codigo'); aplicarCodigo(); } else { pintar(); }
+      medir('view_item', caja().precio);
+    })();
+  </script>
+  <script src="/leads.js?v=5" defer></script>
+</body>
+</html>

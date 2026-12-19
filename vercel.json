@@ -66,12 +66,7 @@
   "redirects": [
     {
       "source": "/en/christmas-sweets-malaga",
-      "destination": "/",
-      "permanent": true
-    },
-    {
-      "source": "/en",
-      "destination": "/",
+      "destination": "/en",
       "permanent": true
     },
     {
