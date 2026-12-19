@@ -235,7 +235,10 @@
       var $ = function (s, c) { return (c || document).querySelector(s); };
       var $$ = function (s, c) { return [].slice.call((c || document).querySelectorAll(s)); };
       var fm = $('[data-pedido]');
-      var WA = '34711223655', CONTRA = 2, n = 1, DESCUENTO = 0.10, CODIGO = 'QUILLO10', conCodigo = false;
+      var WA = '34711223655', CONTRA = 2, n = 1, conCodigo = false;
+      // Códigos de descuento (se escriben sin espacios ni guiones, da igual mayúsculas): código → descuento
+      var CODIGOS = { QUILLO10: 0.10, BLISSMOLA: 0.05 }, CODIGO = '', DESCUENTO = 0;
+      function pct() { return Math.round(DESCUENTO * 100); }
       // Precio por caja y envío por caja al resto de España
       var CAJAS = {
         siempre: { nombre: 'La caja de siempre', en: 'The classic box', precio: 28, envio: 2, bebida: false, extra: '', extraEn: '' },
@@ -281,7 +284,7 @@
       function textoWA() {
         var c = caja();
         var zona = fuera() ? 'rest of Spain, by Correos (' + c.envio + ' € per box)' : 'Málaga city or Torremolinos (free delivery)';
-        return 'Hi! I would like ' + cajas(n) + ' (' + c.en + '): pestiños ' + NAMES[radio('p')] + ', borrachuelos ' + NAMES[radio('b')] + ', roscos fritos and roscos de vino' + (c.extraEn ? ', ' + c.extraEn : '') + (c.bebida ? ' and ' + DRINK[radio('bebida')][0] : '') + '.\nDelivery: ' + zona + '.\n' + (conCodigo ? 'Promo code ' + CODIGO + ' (10 % off).\n' : '') + (contra() ? 'Payment on delivery (cash on delivery, +' + CONTRA + ' € per box).\n' : '') + 'Total: ' + eur(total()) + '.\n' + (contra() ? 'Could you confirm my order?' : 'Could you confirm and tell me how to pay?');
+        return 'Hi! I would like ' + cajas(n) + ' (' + c.en + '): pestiños ' + NAMES[radio('p')] + ', borrachuelos ' + NAMES[radio('b')] + ', roscos fritos and roscos de vino' + (c.extraEn ? ', ' + c.extraEn : '') + (c.bebida ? ' and ' + DRINK[radio('bebida')][0] : '') + '.\nDelivery: ' + zona + '.\n' + (conCodigo ? 'Promo code ' + CODIGO + ' (' + pct() + ' % off).\n' : '') + (contra() ? 'Payment on delivery (cash on delivery, +' + CONTRA + ' € per box).\n' : '') + 'Total: ' + eur(total()) + '.\n' + (contra() ? 'Could you confirm my order?' : 'Could you confirm and tell me how to pay?');
       }
       function pintar() {
         var c = caja(), conBebida = c.bebida;
@@ -300,7 +303,7 @@
         $('[data-r="total"]').textContent = eur(total());
         var d = $('[data-r="descuento"]');
         d.hidden = !conCodigo;
-        d.textContent = conCodigo ? 'Code ' + CODIGO + ': −' + eur(rebaja()) + ' (10 % off)' : '';
+        d.textContent = conCodigo ? 'Code ' + CODIGO + ': −' + eur(rebaja()) + ' (' + pct() + ' % off)' : '';
         var conEnlace = !!enlace();
         $('[data-pagar]').innerHTML = conEnlace ? 'Pay by card · <span>' + eur(total()) + '</span>' : (contra() ? 'Order and pay on delivery · <span>' + eur(total()) + '</span>' : 'Order on WhatsApp · <span>' + eur(total()) + '</span>');
         $('[data-pagar]').classList.toggle('btn-wa', !conEnlace);
@@ -319,7 +322,7 @@
         var msg = $('[data-promo-msg]');
         msg.hidden = false;
         if (!c) { conCodigo = false; msg.hidden = true; }
-        else if (c === CODIGO) { conCodigo = true; msg.setAttribute('data-ok', 'true'); msg.textContent = 'Promo code ' + CODIGO + ': 10 % off your order. Applied!'; }
+        else if (CODIGOS[c]) { CODIGO = c; DESCUENTO = CODIGOS[c]; conCodigo = true; msg.setAttribute('data-ok', 'true'); msg.textContent = 'Promo code ' + CODIGO + ': ' + pct() + ' % off your order. Applied!'; }
         else { conCodigo = false; msg.setAttribute('data-ok', 'false'); msg.textContent = 'We don’t recognise that code. Check it is spelled correctly.'; }
         pintar();
       }
