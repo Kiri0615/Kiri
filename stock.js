@@ -86,6 +86,6 @@ window.nmCajasPosibles = function (caja, p, b, bebida) {
     if (max <= 0) return en ? 'Sold out: we have no boxes left. Message us on WhatsApp in case one turns up.' : 'Agotadas: ya no nos quedan cajas. Escríbenos por WhatsApp por si se libera alguna.';
     if (n >= max) return en ? (max === 1 ? 'Only 1 box like this left.' : 'Only ' + max + ' boxes like this left.') : (max === 1 ? 'Solo queda 1 caja así.' : 'Solo quedan ' + max + ' cajas así.');
     if (max <= 5) return en ? 'Last ' + max + ' boxes like this.' : 'Últimas ' + max + ' cajas así.';
-    return '';
+    return en ? 'Last few boxes: only a handful left.' : 'Últimas unidades: nos quedan muy pocas cajas.';
   };
 })();
