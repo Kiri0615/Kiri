@@ -170,6 +170,7 @@
           </fieldset>
           <p class="aviso18" data-solo-bebida hidden>Contains alcohol: by paying you confirm you are 18 or over.</p>
           <div class="pago-acciones">
+            <p class="letra-chica" style="text-align:center;font-weight:700;color:var(--rojo)" data-stock-aviso role="status" hidden></p>
             <button type="submit" class="btn btn-ancho pago-btn" data-pagar>Pay by card · <span data-r="total-btn">28 €</span></button>
             <button type="button" class="btn-linea btn-wa-linea" data-wa>I’d rather order on WhatsApp</button>
           </div>
@@ -230,12 +231,13 @@
       </div>
     </div>
   </footer>
+  <script src="/stock.js?v=1"></script>
   <script>
     (function () {
       var $ = function (s, c) { return (c || document).querySelector(s); };
       var $$ = function (s, c) { return [].slice.call((c || document).querySelectorAll(s)); };
       var fm = $('[data-pedido]');
-      var WA = '34711223655', CONTRA = 2, n = 1, conCodigo = false;
+      var WA = '34711223655', CONTRA = 2, n = 1, conCodigo = false, STOCK = 99;
       // Códigos de descuento (se escriben sin espacios ni guiones, da igual mayúsculas): código → descuento
       var CODIGOS = { QUILLO10: 0.10, BLISSMOLA: 0.05 }, CODIGO = '', DESCUENTO = 0;
       function pct() { return Math.round(DESCUENTO * 100); }
@@ -287,6 +289,9 @@
         return 'Hi! I would like ' + cajas(n) + ' (' + c.en + '): pestiños ' + NAMES[radio('p')] + ', borrachuelos ' + NAMES[radio('b')] + ', roscos fritos and roscos de vino' + (c.extraEn ? ', ' + c.extraEn : '') + (c.bebida ? ' and ' + DRINK[radio('bebida')][0] : '') + '.\nDelivery: ' + zona + '.\n' + (conCodigo ? 'Promo code ' + CODIGO + ' (' + pct() + ' % off).\n' : '') + (contra() ? 'Payment on delivery (cash on delivery, +' + CONTRA + ' € per box).\n' : '') + 'Total: ' + eur(total()) + '.\n' + (contra() ? 'Could you confirm my order?' : 'Could you confirm and tell me how to pay?');
       }
       function pintar() {
+        // Stock final: no deja pedir lo agotado ni más cajas de las que quedan (stock.js)
+        STOCK = window.nmAplicarStock ? window.nmAplicarStock(fm) : 99;
+        if (STOCK > 0 && n > STOCK) n = STOCK;
         var c = caja(), conBebida = c.bebida;
         ['p', 'b'].forEach(function (k) { $('[data-gramos="' + k + '"]').textContent = (radio(k) === 'azucar' ? '300 g ' : '400 g ') + NAMES[radio(k)]; });
         $$('[data-solo-bebida]').forEach(function (el) { el.hidden = !conBebida; });
@@ -297,6 +302,11 @@
         $('[data-r="cada-una"]').textContent = c.precio + ' € each';
         $$('[data-r="cajas"]').forEach(function (o) { o.textContent = cajas(n); });
         $('[data-n="-1"]').disabled = n <= 1;
+        $('[data-n="1"]').disabled = n >= STOCK;
+        var av = $('[data-stock-aviso]'), tx = window.nmTextoStock ? window.nmTextoStock(STOCK, n) : '';
+        av.textContent = tx; av.hidden = !tx;
+        $('[data-pagar]').disabled = STOCK <= 0;
+        $('[data-wa]').disabled = STOCK <= 0;
         $('[data-r="nombre-caja"]').textContent = c.en;
         $('[data-r="contenido"]').textContent = contents();
         $('[data-r="entrega"]').textContent = fuera() ? 'Rest of Spain by Correos (' + c.envio + ' € per box, leaves on Monday)' : 'Málaga city and Torremolinos: free delivery';
@@ -347,6 +357,7 @@
         return !malos.length;
       }
       function pedir(conTarjeta) {
+        if (STOCK <= 0 || n > STOCK) { pintar(); return; }
         if (!datosOk()) return;
         var url = conTarjeta ? enlace() : '';
         var v = function (k) { return (fm.elements[k].value || '').trim(); };

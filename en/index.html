@@ -179,6 +179,7 @@
               <input type="hidden" name="n" value="1" />
               <output data-total>28 €</output>
             </div>
+            <p class="letra-chica" style="text-align:center;font-weight:700;color:var(--rojo)" data-stock-aviso role="status" hidden></p>
             <button type="submit" class="btn btn-ancho" data-meter>Go to checkout · <span data-total>28</span> € →</button>
             <a href="/en/order" class="btn btn-tinta btn-ancho" data-ir hidden>Go to checkout · <span data-total>28</span> € →</a>
             <button type="button" class="deshacer" data-deshacer hidden>Change something</button>
@@ -489,6 +490,7 @@
       </div>
     </div>
   </footer>
+  <script src="/stock.js?v=1"></script>
   <script>
     (function () {
       // ===== Recetario: pestañas y «Pasar página» =====
@@ -554,6 +556,9 @@
         setTimeout(aplicar, 220);
       }
       function pintar() {
+        // Stock final: tacha lo agotado y no deja pedir más cajas de las que quedan (stock.js)
+        var max = window.nmAplicarStock ? window.nmAplicarStock(f) : 99;
+        if (max > 0 && n > max) n = max;
         var c = caja(), valor = f.elements.caja.value;
         f.querySelectorAll('[data-solo]').forEach(function (el) { el.hidden = el.getAttribute('data-solo').split(' ').indexOf(valor) < 0; });
         f.querySelector('[data-caja-texto]').textContent = c.texto;
@@ -576,6 +581,10 @@
           ? 'Rest of Spain: sent by Correos (Spanish post), leaving on Mondays. ' + c.precio + ' € box + ' + c.envio + ' € shipping.'
           : 'Málaga city and Torremolinos: free delivery to your door on Tuesday or Thursday.';
         f.querySelector('[data-n="-1"]').disabled = n <= 1;
+        f.querySelector('[data-n="1"]').disabled = n >= max;
+        var av = f.querySelector('[data-stock-aviso]'), tx = window.nmTextoStock ? window.nmTextoStock(max, n) : '';
+        av.textContent = tx; av.hidden = !tx;
+        f.querySelector('[data-meter]').disabled = max <= 0;
         f.querySelector('[data-ir]').href = url();
         var enc = document.querySelector('.menu .btn');
         if (metida) { enc.textContent = n + (n === 1 ? ' box' : ' boxes') + ' · checkout →'; enc.href = url(); enc.setAttribute('data-lleno', ''); }
