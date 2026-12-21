@@ -354,7 +354,7 @@
         var lin = cajas(n) + ' · pestiños ' + NAMES[radio('p')] + ' · borrachuelos ' + NAMES[radio('b')] + (c.bebida ? ' · ' + DRINK[radio('bebida')][0] : '') + ' · ' + (fuera() ? 'shipping by Correos' : 'delivery in Málaga') + (contra() ? ' · pay on delivery (+' + CONTRA + ' €)' : '');
         $('[data-r="res-nombre"]').textContent = (lineas.length ? 'Box ' + (lineas.length + 1) + ': ' : '') + c.en;
         $('[data-r="res-linea"]').textContent = lin;
-        $('[data-r="res-total"]').textContent = eur(total());
+        $('[data-r="res-total"]').textContent = lineas.length ? eur(precioLinea(actual())) : eur(total());
         var rd = $('[data-r="res-descuento"]'); rd.hidden = !conCodigo; rd.textContent = conCodigo ? 'Code ' + CODIGO + ': −' + eur(rebaja()) : '';
         $('[data-cambiar]').href = '/en?caja=' + radio('caja') + '#receta';
       }
