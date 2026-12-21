@@ -21,13 +21,17 @@ window.NM_STOCK = {
   }
 };
 /* Lo que lleva cada caja. Devuelve cuántas cajas iguales se pueden montar con lo que queda. */
-window.nmCajasPosibles = function (caja, p, b, bebida) {
-  var s = (window.NM_STOCK || {}).items;
-  if (!s) return 99;
+window.nmUsa = function (caja, p, b, bebida) {
   var usa = ['pestinos_' + p, 'borr_' + b, 'roscos_fritos', 'roscos_vino'];
   if (caja === 'sobremesa' || caja === 'mesa-llena') usa.push('mantecados', bebida);
   if (caja === 'mesa-llena') usa.push('mazapanes', 'hojaldrinas', 'turron');
-  return Math.max(0, Math.min.apply(null, usa.map(function (k) { return s[k] == null ? 0 : s[k]; })));
+  return usa;
+};
+/* window.NM_USADO (opcional) = lo que ya gastan las otras cajas del mismo pedido */
+window.nmCajasPosibles = function (caja, p, b, bebida) {
+  var s = (window.NM_STOCK || {}).items, u = window.NM_USADO || {};
+  if (!s) return 99;
+  return Math.max(0, Math.min.apply(null, window.nmUsa(caja, p, b, bebida).map(function (k) { return (s[k] == null ? 0 : s[k]) - (u[k] || 0); })));
 };
 /* Aplica el stock a un formulario con radios caja / p / b / bebida:
    tacha las opciones agotadas, cambia la elección si estaba agotada y devuelve
@@ -49,6 +53,7 @@ window.nmCajasPosibles = function (caja, p, b, bebida) {
     });
     return m;
   }
+  window.nmQuedaAlguna = function () { return !window.NM_STOCK || mejor({}) > 0; };
   var estilo = false;
   window.nmAplicarStock = function (fm) {
     if (!window.NM_STOCK) return 99;

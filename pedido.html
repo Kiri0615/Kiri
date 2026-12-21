@@ -52,6 +52,12 @@
 
       <form class="pedido-paso" novalidate data-pedido>
         <style>
+          .lineas-pedido{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+          .lineas-pedido li{border:2px solid var(--tinta);background:var(--papel);padding:10px 14px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;font:400 14px/1.45 var(--mono)}
+          .lineas-pedido li b{font:700 16px/1.2 var(--serif)}
+          .lineas-pedido li strong{grid-row:1/3;grid-column:2;font:900 22px/1 var(--serif)}
+          .lineas-pedido button{grid-column:1/-1;justify-self:start;background:none;border:0;padding:2px 0;font:400 13px/1 var(--mono);color:var(--rojo);text-decoration:underline;cursor:pointer}
+          .btn-anadir{width:100%;justify-content:center;margin-top:10px}
           .cajas-elige{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:6px 0 4px}
           .cajas-elige .zona{min-height:0}
           .cajas-elige .zona small{font-size:12px;line-height:1.4;opacity:.85}
@@ -76,6 +82,7 @@
         </style>
         <div class="paso" style="border:0;padding:0;margin:0">
           <h1 class="wonk">Tu pedido</h1>
+          <ul class="lineas-pedido" data-lineas hidden></ul>
           <div class="resumen-pedido">
             <b data-r="res-nombre">La caja de siempre</b>
             <output data-r="res-total">28 €</output>
@@ -128,7 +135,7 @@
               <label><input type="radio" name="pago" value="contra" /><span>Al recibir la caja<small>contrarreembolso · +2 €</small></span></label>
             </div>
           </div>
-          <div class="eleccion" style="border:0" hidden>
+          <div class="eleccion" style="border:0" hidden data-contador>
             <span><b>¿Cuántas cajas?</b><small data-r="cada-una">28 € cada una</small></span>
             <div class="contador" role="group" aria-label="Número de cajas">
               <button type="button" data-n="-1" aria-label="Una caja menos">−</button>
@@ -136,6 +143,7 @@
               <button type="button" data-n="1" aria-label="Una caja más">+</button>
             </div>
           </div>
+          <button type="button" class="btn-linea btn-anadir" data-anadir>+ Añadir otra caja distinta</button>
           <div class="promo">
             <label for="codigo">Código de descuento (opcional)</label>
             <div class="promo-fila">
@@ -233,7 +241,7 @@
       </div>
     </div>
   </footer>
-  <script src="/stock.js?v=2"></script>
+  <script src="/stock.js?v=3"></script>
   <script>
     (function () {
       var $ = function (s, c) { return (c || document).querySelector(s); };
@@ -263,10 +271,19 @@
       function cajas(k) { return k + (k === 1 ? ' caja' : ' cajas'); }
       function contra() { return radio('pago') === 'contra'; }
       function precioUno() { return caja().precio + (fuera() ? caja().envio : 0) + (contra() ? CONTRA : 0); }
-      function rebaja() { return conCodigo ? Math.round(caja().precio * n * DESCUENTO * 100) / 100 : 0; }
+      // Cajas distintas en un mismo pedido: «lineas» son las ya añadidas; la elegida ahora es la última
+      var lineas = [];
+      function actual() { return { caja: radio('caja'), p: radio('p'), b: radio('b'), bebida: (CAJAS[radio('caja')] || CAJAS.siempre).bebida ? radio('bebida') : '', n: n }; }
+      function todas() { return lineas.concat([actual()]); }
+      function totalCajas() { return todas().reduce(function (s, l) { return s + l.n; }, 0); }
+      function usado(ls) { var u = {}; ls.forEach(function (l) { (window.nmUsa ? window.nmUsa(l.caja, l.p, l.b, l.bebida) : []).forEach(function (k) { u[k] = (u[k] || 0) + l.n; }); }); return u; }
+      function precioLinea(l) { var c = CAJAS[l.caja]; return (c.precio + (fuera() ? c.envio : 0) + (contra() ? CONTRA : 0)) * l.n; }
+      function descES(l) { var c = CAJAS[l.caja]; return l.n + ' × ' + c.nombre + ' (pestiños ' + NOMBRES[l.p] + ', borrachuelos ' + NOMBRES[l.b] + (c.bebida ? ', ' + BEBIDA[l.bebida][0] : '') + ')'; }
+      function desc(l) { var c = CAJAS[l.caja]; return descES(l); }
+      function rebaja() { return conCodigo ? Math.round(todas().reduce(function (s, l) { return s + CAJAS[l.caja].precio * l.n; }, 0) * DESCUENTO * 100) / 100 : 0; }
       function eur(x) { return (Math.round(x * 100) / 100).toString().replace('.', ',') + ' €'; }
-      function total() { return precioUno() * n - rebaja(); }
-      function enlace() { return (n === 1 && !conCodigo && !contra() && SUMUP[precioUno()]) || ''; }
+      function total() { return todas().reduce(function (s, l) { return s + precioLinea(l); }, 0) - rebaja(); }
+      function enlace() { return (!lineas.length && n === 1 && !conCodigo && !contra() && SUMUP[precioUno()]) || ''; }
       function contenido() {
         var c = caja(), t = 'Pestiños ' + NOMBRES[radio('p')] + ' · Borrachuelos ' + NOMBRES[radio('b')] + ' · Roscos fritos · Roscos de vino';
         if (c.extra) t += ' · ' + c.extra.charAt(0).toUpperCase() + c.extra.slice(1);
@@ -279,10 +296,11 @@
       function textoWA() {
         var c = caja();
         var zona = fuera() ? 'resto de España, por Correos (' + c.envio + ' € por caja)' : 'Málaga capital o Torremolinos (entrega gratis)';
-        return 'Hola, buenas, quería ' + cajas(n) + ' ' + c.nombre + ': pestiños ' + NOMBRES[radio('p')] + ', borrachuelos ' + NOMBRES[radio('b')] + ', roscos fritos y roscos de vino' + (c.extra ? ', ' + c.extra : '') + (c.bebida ? ' y ' + BEBIDA[radio('bebida')][0] : '') + '.\nEntrega: ' + zona + '.\n' + (conCodigo ? 'Código promocional ' + CODIGO + ' (' + pct() + ' % de descuento).\n' : '') + (contra() ? 'Pago al recibir la caja (contrarreembolso, +' + CONTRA + ' € por caja).\n' : '') + 'Total: ' + eur(total()) + '.\n' + (contra() ? '¿Me confirmáis el pedido?' : '¿Me confirmáis y cómo hago el pago?');
+        return (lineas.length ? 'Hola, buenas, quería ' + cajas(totalCajas()) + ' distintas:\n' + todas().map(function (l) { return '- ' + desc(l); }).join('\n') + '\n' : 'Hola, buenas, quería ' + cajas(n) + ' ' + c.nombre + ': pestiños ' + NOMBRES[radio('p')] + ', borrachuelos ' + NOMBRES[radio('b')] + ', roscos fritos y roscos de vino' + (c.extra ? ', ' + c.extra : '') + (c.bebida ? ' y ' + BEBIDA[radio('bebida')][0] : '') + '.\n') + 'Entrega: ' + zona + '.\n' + (conCodigo ? 'Código promocional ' + CODIGO + ' (' + pct() + ' % de descuento).\n' : '') + (contra() ? 'Pago al recibir la caja (contrarreembolso, +' + CONTRA + ' € por caja).\n' : '') + 'Total: ' + eur(total()) + '.\n' + (contra() ? '¿Me confirmáis el pedido?' : '¿Me confirmáis y cómo hago el pago?');
       }
       function pintar() {
         // Stock final: no deja pedir lo agotado ni más cajas de las que quedan (stock.js)
+        window.NM_USADO = usado(lineas);
         STOCK = window.nmAplicarStock ? window.nmAplicarStock(fm) : 99;
         if (STOCK > 0 && n > STOCK) n = STOCK;
         var c = caja(), conBebida = c.bebida;
@@ -298,6 +316,19 @@
         $('[data-n="1"]').disabled = n >= STOCK;
         var av = $('[data-stock-aviso]'), tx = window.nmTextoStock ? window.nmTextoStock(STOCK, n) : '';
         av.textContent = tx; av.hidden = !tx;
+        window.NM_USADO = usado(todas());
+        var quedan = window.nmQuedaAlguna ? window.nmQuedaAlguna() : true;
+        window.NM_USADO = usado(lineas);
+        var ba = $('[data-anadir]'); ba.disabled = !quedan || STOCK <= 0; ba.textContent = quedan ? '+ Añadir otra caja distinta' : 'No quedan más cajas para añadir.';
+        var ul = $('[data-lineas]'); ul.hidden = !lineas.length; ul.innerHTML = '';
+        lineas.forEach(function (l, i) {
+          var li = document.createElement('li'), t = document.createElement('b'), d = document.createElement('span'), p = document.createElement('strong'), q = document.createElement('button');
+          t.textContent = 'Caja ' + (i + 1); d.textContent = desc(l); p.textContent = eur(precioLinea(l)); q.type = 'button'; q.textContent = 'Quitar';
+          q.addEventListener('click', function () { lineas.splice(i, 1); pintar(); });
+          li.appendChild(t); li.appendChild(p); li.appendChild(d); li.appendChild(q); ul.appendChild(li);
+        });
+        $('[data-cambiar]').hidden = !!lineas.length;
+        $('.aviso18[data-solo-bebida]').hidden = !(caja().bebida || lineas.some(function (l) { return l.bebida; }));
         $('[data-pagar]').disabled = STOCK <= 0;
         $('[data-wa]').disabled = STOCK <= 0;
         $('[data-r="nombre-caja"]').textContent = c.nombre;
@@ -314,7 +345,7 @@
         $$('[data-solo-fuera]').forEach(function (el) { el.hidden = !fuera(); });
         $('[data-r="texto-pago"]').textContent = contra() ? 'Pagas al recibir la caja (+' + CONTRA + ' € de contrarreembolso). Te confirmamos el pedido por WhatsApp.' : (conEnlace ? 'Pago seguro con SumUp: tarjeta, Apple Pay o Google Pay.' : 'Con varias cajas o con código, te mandamos el enlace de pago por WhatsApp.');
         var lin = cajas(n) + ' · pestiños ' + NOMBRES[radio('p')] + ' · borrachuelos ' + NOMBRES[radio('b')] + (c.bebida ? ' · ' + BEBIDA[radio('bebida')][0] : '') + ' · ' + (fuera() ? 'envío por Correos' : 'entrega en Málaga') + (contra() ? ' · pago al recibir (+' + CONTRA + ' €)' : '');
-        $('[data-r="res-nombre"]').textContent = c.nombre;
+        $('[data-r="res-nombre"]').textContent = (lineas.length ? 'Caja ' + (lineas.length + 1) + ': ' : '') + c.nombre;
         $('[data-r="res-linea"]').textContent = lin;
         $('[data-r="res-total"]').textContent = eur(total());
         var rd = $('[data-r="res-descuento"]'); rd.hidden = !conCodigo; rd.textContent = conCodigo ? 'Código ' + CODIGO + ': −' + eur(rebaja()) : '';
@@ -332,6 +363,12 @@
       $('[data-aplicar]').addEventListener('click', aplicarCodigo);
       $('#codigo').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); aplicarCodigo(); } });
       fm.addEventListener('change', pintar);
+      $('[data-anadir]').addEventListener('click', function () {
+        lineas.push(actual()); n = 1;
+        $('[data-eleccion-oculta]').hidden = false; $('[data-contador]').hidden = false;
+        pintar();
+        $('[data-eleccion-oculta]').scrollIntoView({ block: 'start', behavior: 'smooth' });
+      });
       $$('[data-n]').forEach(function (b) { b.addEventListener('click', function () { n = Math.max(1, Math.min(20, n + Number(b.dataset.n))); pintar(); }); });
       $('[data-wa]').addEventListener('click', function () { pedir(false); });
       function datosOk() {
@@ -360,13 +397,13 @@
         var tipo = url ? 'PEDIDO TARJETA (antes de pagar en SumUp)' : (contra() ? 'PEDIDO CONTRARREEMBOLSO (paga al recibir)' : 'PEDIDO WHATSAPP');
         var lead = {
           nombre: v('nombre'), telefono: v('telefono'), email: v('email'), consentimiento: 'true',
-          origen: tipo + ' ' + hora + ' | ' + c.nombre + ' x' + n + ' | ' + contenido() + ' | ' + (fuera() ? 'Resto de España (Correos)' : 'Málaga') + ' | ' + dir + (conCodigo ? ' | Código ' + CODIGO : '') + (v('regalo') ? ' | Regalo: ' + v('regalo') : '') + ' | Total ' + eur(total()),
+          origen: tipo + ' ' + hora + ' | ' + (lineas.length ? todas().map(descES).join(' + ') : c.nombre + ' x' + n + ' | ' + contenido()) + ' | ' + (fuera() ? 'Resto de España (Correos)' : 'Málaga') + ' | ' + dir + (conCodigo ? ' | Código ' + CODIGO : '') + (v('regalo') ? ' | Regalo: ' + v('regalo') : '') + ' | Total ' + eur(total()),
           pago: url ? 'tarjeta' : (contra() ? 'contrarreembolso' : 'whatsapp'),
-          cajas: n, pestinos: NOMBRES[radio('p')], borrachuelos: NOMBRES[radio('b')], bebida: c.bebida ? BEBIDA[radio('bebida')][0] : '',
+          cajas: totalCajas(), pestinos: todas().map(function (l) { return NOMBRES[l.p]; }).join(' / '), borrachuelos: todas().map(function (l) { return NOMBRES[l.b]; }).join(' / '), bebida: todas().filter(function (l) { return l.bebida; }).map(function (l) { return BEBIDA[l.bebida][0]; }).join(' / '),
           envio: fuera() ? 'Resto de España (Correos)' : 'Málaga (entrega en mano)',
           calle: v('direccion'), cp: v('cp'), poblacion: v('poblacion'), provincia: fuera() ? v('provincia') : '',
           codigo: conCodigo ? CODIGO : '',
-          direccion: dir, caja: c.nombre, contenido: contenido(), total: total(), regalo: v('regalo'),
+          direccion: dir, caja: lineas.length ? todas().map(function (l) { return l.n + ' × ' + CAJAS[l.caja].nombre; }).join(' + ') : c.nombre, contenido: lineas.length ? todas().map(descES).join(' | ') : contenido(), total: total(), regalo: v('regalo'),
           pagina: location.pathname, referencia: document.referrer || '', utm: location.search || '', fecha: ahora.toISOString()
         };
         try { if (window.nmEnviarLead) window.nmEnviarLead(lead).catch(function () {}); } catch (err) {}
